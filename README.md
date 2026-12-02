@@ -167,6 +167,7 @@ over State Pension age pay it, at an average marginal rate of about 22%.
 | `uprating_by_year.csv` | Mean and spread of each year's uprating, and how far it exceeds the triple lock inputs |
 | `ratio_percentiles.csv`, `ratio_fan.png` | Pension-to-earnings ratio by year: mean, 10th, 50th and 90th percentiles |
 | `savings_vs_triple_lock.csv`, `savings_vs_anchored_triple_lock.csv` | Gross savings by year against the triple lock and against the government's reform |
+| `savings_table.csv`, `savings_table.md` | Savings of every rule against the triple lock and against the government's reform, net of income tax: the average from the reform's start and each report year, with the 10th and 90th percentiles across paths and the share of paths with a saving. The Markdown file shows the main rules as two tables, one per baseline. A snapshot of the central run is in `docs/results/` |
 | `pension_credit.csv` | Guarantee statistics for the proposal, including how often the guarantee would overtake the full new State Pension with and without the floor |
 | `central_path.csv`, `calibration.csv` | The central path, and OBR error spreads against model spreads by horizon |
 | `obr_forecast_errors.csv` | Each past OBR forecast used in the calibration, with its horizon, outturn and error |
@@ -258,6 +259,7 @@ review/falsifiability/       scripts behind the falsifiability tests and tripwir
 review/fermi-estimate/       independent rough estimates of the floor's cost and the proposal's saving
 EXPLAINER.md                 plain-English guide, results and data sources
 docs/figures/                charts used in the explainer
+docs/results/                savings table from the central run (CSV and Markdown)
 crux-analysis-*.md           crux analysis
 code-verification-*.md       this README checked against the code
 falsifiability-*.md, tripwires-*.md    tests against independent data, and future checks

@@ -40,11 +40,35 @@ Savings are after income tax; divide by 0.84 for the gross figure. Every rule in
 What the results show:
 
 1. **The reform's 2.5% floor is costly.** With CPI expected at its 2% target, the floor sets the reform's rise in 43% of years. That cost is £3.1bn a year compared with the same rule without the floor. The minimum guards against neither inflation (the CPI leg does that) nor falling behind earnings (the catch-up does that).
-2. **CBP's look-back keeps the floor and adds an echo.** Its 2.5% minimum is averaged over ten years, which halves its cost, but it still costs £1.2bn a year. Because the pension can never fall below its level relative to earnings ten years earlier, a past rise comes back a decade later. It saves £5.5bn more than the reform in 2035 (before tax), but by 2060 it costs £1.3bn more.
+2. **CBP's look-back keeps the floor and adds an echo.** Its 2.5% minimum is averaged over ten years, which halves its cost, but it still costs £1.2bn a year. Because the pension can never fall below its level relative to earnings ten years earlier, a past rise comes back a decade later. It saves £4.6bn more than the reform in 2035-36, but by 2060-61 it costs £1.1bn more.
 3. **The proposal saves the most, with a bounded real-terms cost.**
    - It saves £3.6bn a year more than the reform, and more than CBP's look-back in about three of every four simulated paths.
    - In return, the State Pension falls in real terms in about one year in five. It never falls more than 1.4% behind prices, because it can never drop below the guarantee: 98.6% of the full new State Pension in 2026-27 (£238.00 against £241.30 a week), and rising at least with prices.
    - Anyone on the guarantee never loses in real terms. With the floor, the guarantee never overtakes the full new State Pension; without it, it would in about one year in five.
+
+## Savings against each baseline
+
+£bn a year, after income tax. Each cell is the mean across the 10,000 paths, with the 10th to 90th percentile in brackets. A negative figure is a cost. "Paths with a saving" is the share of paths in which the rule saves money on average over 2030-31 to 2060-61.
+
+**(a) Against the current triple lock**
+
+| Rule | Average, 2030-31 to 2060-61 | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
+|---|---|---|---|---|---|---|
+| Government's 2030 reform | 9.9 (6.1 to 13.8) | 2.3 (0.0 to 4.8) | 6.2 (2.5 to 10.1) | 13.5 (7.5 to 19.6) | 20.9 (12.6 to 29.5) | 100% |
+| CBP look-back | 11.5 (7.4 to 15.8) | 6.9 (3.0 to 10.8) | 8.4 (3.8 to 13.3) | 13.9 (7.7 to 20.4) | 19.8 (12.0 to 27.9) | 100% |
+| Reform without the 2.5% floor | 13.0 (7.1 to 19.6) | 5.6 (1.6 to 10.1) | 9.8 (4.1 to 16.2) | 16.8 (8.7 to 26.0) | 24.1 (13.9 to 35.4) | 100% |
+| Proposal | 13.5 (7.4 to 20.2) | 6.3 (2.2 to 10.9) | 10.2 (4.3 to 16.8) | 17.2 (9.0 to 26.4) | 24.5 (14.2 to 35.9) | 100% |
+
+**(b) Against the government's 2030 reform (its stated policy)**
+
+| Rule | Average, 2030-31 to 2060-61 | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
+|---|---|---|---|---|---|---|
+| Triple lock (current) | -9.9 (-13.8 to -6.1) | -2.3 (-4.8 to 0.0) | -6.2 (-10.1 to -2.5) | -13.5 (-19.6 to -7.5) | -20.9 (-29.5 to -12.6) | 0% |
+| CBP look-back | 1.6 (-0.9 to 4.4) | 4.6 (0.8 to 8.4) | 2.2 (-1.5 to 6.6) | 0.4 (-4.2 to 5.6) | -1.1 (-6.9 to 4.5) | 79% |
+| Reform without the 2.5% floor | 3.1 (0.5 to 7.4) | 3.3 (0.0 to 8.3) | 3.6 (0.0 to 10.2) | 3.3 (0.0 to 10.3) | 3.2 (0.0 to 9.5) | 100% |
+| Proposal | 3.6 (0.8 to 8.0) | 4.0 (0.0 to 9.3) | 4.0 (0.0 to 10.8) | 3.7 (0.0 to 10.6) | 3.6 (0.0 to 10.1) | 100% |
+
+Against the triple lock, every option saves more each year, because the gap in the pension's level compounds. Against the reform, the proposal saves a steady £3.6bn to £4.0bn a year. CBP's look-back saves more at first, but its echo turns that into a cost by 2060-61, and it saves money on average in four paths out of five. The table is also in [docs/results/](docs/results/savings_table.md), next to a CSV that adds gross figures and the other rules.
 
 ## How the model works
 

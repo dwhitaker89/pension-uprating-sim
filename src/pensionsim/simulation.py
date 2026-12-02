@@ -24,6 +24,7 @@ from pensionsim.metrics import (
     pension_credit_table,
     ratio_percentiles,
     savings_by_year,
+    savings_table,
     summary_table,
     uprating_by_year,
 )
@@ -390,6 +391,14 @@ def run_simulation(
         ),
         f"savings_vs_{cfg.outputs.reference_rule}": savings_by_year(
             shown, window, baseline=cfg.outputs.reference_rule, spend_bn=spend_bn
+        ),
+        "savings_table": savings_table(
+            shown,
+            window,
+            baselines=list(dict.fromkeys(["triple_lock", cfg.outputs.reference_rule])),
+            spend_bn=spend_bn,
+            report_years=cfg.outputs.report_years,
+            net_factor=1.0 - cfg.costing.income_tax_offset,
         ),
         "central_path": (central * 100).add_suffix("_pct").reset_index(),
         "calibration": calibration.to_frame(),

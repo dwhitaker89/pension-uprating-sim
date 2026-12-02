@@ -109,6 +109,58 @@ def savings_by_year(
     return pd.DataFrame(rows)
 
 
+def _spread(prefix: str, values: np.ndarray) -> dict[str, float]:
+    """Mean and 10th and 90th percentiles of ``values`` across paths."""
+    return {
+        f"{prefix}_bn": float(values.mean()),
+        f"{prefix}_p10_bn": float(np.percentile(values, 10)),
+        f"{prefix}_p90_bn": float(np.percentile(values, 90)),
+    }
+
+
+def savings_table(
+    runs: dict[str, RuleRun],
+    window: Window,
+    *,
+    baselines: Sequence[str],
+    spend_bn: float,
+    report_years: Sequence[int],
+    net_factor: float = 1.0,
+) -> pd.DataFrame:
+    """Savings of every rule against each baseline, with their spread across paths.
+
+    One row per baseline and rule. The ``avg_net`` columns average each path's savings over
+    the years from the reform start, then give the mean and the 10th and 90th percentiles of
+    those path averages. The ``net_<year>`` columns do the same for single report years.
+    Net figures are gross savings times ``net_factor``; ``avg_gross_bn`` is the gross mean.
+    ``paths_with_saving_pct`` is the share of paths whose average saving is positive.
+    """
+    post = slice(window.reform_idx, len(window.years))
+    year_idx = {
+        year: t
+        for year in report_years
+        if (t := window.index_of(year)) is not None and t >= window.reform_idx
+    }
+    rows = []
+    for baseline in baselines:
+        base = relative_ratio(runs[baseline], window)
+        for name, run in runs.items():
+            gross = spend_bn * (base - relative_ratio(run, window))
+            path_avg = gross[:, post].mean(axis=1)
+            row: dict[str, object] = {
+                "baseline": baseline,
+                "rule": name,
+                "description": DESCRIPTIONS.get(name, name),
+                **_spread("avg_net", path_avg * net_factor),
+                "avg_gross_bn": float(path_avg.mean()),
+            }
+            for year, t in year_idx.items():
+                row.update(_spread(f"net_{year}", gross[:, t] * net_factor))
+            row["paths_with_saving_pct"] = 100 * float((path_avg > TIE_TOLERANCE).mean())
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def summary_table(
     runs: dict[str, RuleRun],
     window: Window,

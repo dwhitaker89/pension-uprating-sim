@@ -17,7 +17,13 @@ from pensionsim.config import Config, ConfigError, load_config
 from pensionsim.data import obr, ons
 from pensionsim.demo import spike_echo
 from pensionsim.history import compare_triple_lock, load_official_upratings
-from pensionsim.outputs import run_metadata, write_metadata, write_tables
+from pensionsim.outputs import (
+    run_metadata,
+    savings_markdown,
+    write_metadata,
+    write_tables,
+    write_text,
+)
 from pensionsim.processes import fit_var1
 from pensionsim.simulation import (
     PROPOSAL,
@@ -83,6 +89,17 @@ def _simulate(cfg: Config, args: argparse.Namespace) -> None:
     out_dir = cfg.outputs.dir
     write_tables(result.tables, out_dir)
     write_metadata(run_metadata(cfg, result.metadata), out_dir)
+    write_text(
+        savings_markdown(
+            result.tables["savings_table"],
+            reference_rule=cfg.outputs.reference_rule,
+            period=(cfg.model.reform_start_year, int(result.timeline.years[-1])),
+            n_sims=cfg.model.n_sims,
+            income_tax_offset=cfg.costing.income_tax_offset,
+        ),
+        out_dir,
+        "savings_table.md",
+    )
     if cfg.outputs.plots and not args.no_plots:
         from pensionsim.plotting import plot_ratio_fan
 

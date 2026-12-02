@@ -7,6 +7,7 @@ import pytest
 from pensionsim.backtest import first_unknown_uprating_year, run_backtest
 from pensionsim.config import Config
 from pensionsim.data.obr import ObrInputs
+from pensionsim.outputs import savings_markdown
 from pensionsim.processes import fit_var1
 from pensionsim.rules import run_rule
 from pensionsim.simulation import rule_params, run_simulation
@@ -64,6 +65,61 @@ def test_savings_against_reference_and_net_of_tax(
             gross_tl - summary.loc[ref, "saving_vs_triple_lock_avg_bn"]
         )
     assert f"savings_vs_{ref}" in result.tables
+
+
+def test_savings_table_matches_summary_and_yearly_savings(
+    cfg: Config, observed_inputs: pd.DataFrame, official: pd.DataFrame
+) -> None:
+    result = run_simulation(cfg, inputs=observed_inputs, official=official, load_obr=False)
+    ref = cfg.outputs.reference_rule
+    net = 1 - cfg.costing.income_tax_offset
+    table = result.tables["savings_table"].set_index(["baseline", "rule"])
+    summary = result.tables["summary"].set_index("rule")
+
+    assert set(table.index.get_level_values("baseline")) == {"triple_lock", ref}
+    years = [year for year in cfg.outputs.report_years if f"net_{year}_bn" in table.columns]
+    assert years
+    for baseline in ("triple_lock", ref):
+        assert table.loc[(baseline, baseline), "avg_net_bn"] == pytest.approx(0)
+        assert table.loc[(baseline, baseline), "paths_with_saving_pct"] == 0
+        yearly = result.tables[f"savings_vs_{baseline}"].set_index(["rule", "uprating_year"])
+        for rule in summary.index:
+            row = table.loc[(baseline, rule)]
+            assert row["avg_net_bn"] == pytest.approx(
+                summary.loc[rule, f"saving_vs_{baseline}_avg_net_bn"]
+            )
+            assert row["avg_gross_bn"] == pytest.approx(
+                summary.loc[rule, f"saving_vs_{baseline}_avg_bn"]
+            )
+            assert row["avg_net_p10_bn"] <= row["avg_net_p90_bn"]
+            for year in years:
+                assert row[f"net_{year}_bn"] == pytest.approx(
+                    yearly.loc[(rule, year), "mean_bn"] * net
+                )
+    assert table.loc[("triple_lock", ref), "paths_with_saving_pct"] == 100
+
+
+def test_savings_markdown_has_both_baselines(
+    cfg: Config, observed_inputs: pd.DataFrame, official: pd.DataFrame
+) -> None:
+    result = run_simulation(cfg, inputs=observed_inputs, official=official, load_obr=False)
+    text = savings_markdown(
+        result.tables["savings_table"],
+        reference_rule=cfg.outputs.reference_rule,
+        period=(2030, 2060),
+        n_sims=cfg.model.n_sims,
+        income_tax_offset=cfg.costing.income_tax_offset,
+    )
+    first, second = text.split("## (b)")
+    assert "## (a) Against the current triple lock" in first
+    assert "government's 2030 reform" in second
+    assert "| Government's 2030 reform |" in first
+    assert "| Government's 2030 reform |" not in second
+    assert "| Triple lock (current) |" in second
+    assert "| Proposal |" in first and "| Proposal |" in second
+    assert "2035-36" in text and "2030-31 to 2060-61" in text
+    assert "—" not in text
+    assert "-0.0" not in text
 
 
 def test_cushioned_link_never_cuts_more_than_the_cap(

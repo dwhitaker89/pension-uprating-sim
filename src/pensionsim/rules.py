@@ -159,6 +159,19 @@ DESCRIPTIONS: dict[str, str] = {
     "double_lock": "Higher of CPI and earnings each year",
 }
 
+# Short names for tables meant to be read rather than parsed.
+LABELS: dict[str, str] = {
+    "triple_lock": "Triple lock (current)",
+    "cbp_lookback": "CBP look-back",
+    "anchored_triple_lock": "Government's 2030 reform",
+    "smoothed_earnings_link": "Reform without the 2.5% floor",
+    "earnings_link": "Earnings link, year by year",
+    "anchored_earnings_link": "Earnings link since the reform",
+    "cushioned_earnings_link": "Cushioned earnings link",
+    "proposal": "Proposal",
+    "double_lock": "Double lock",
+}
+
 
 @dataclass(frozen=True)
 class RuleRun:
