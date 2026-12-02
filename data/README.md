@@ -22,7 +22,7 @@ it was retrieved:
 population projections (principal projection, table A1-2). Save it as
 `data/raw/ons/gbpppsummary2024.xlsx` from
 <https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/tablea12principalprojectiongbsummary>.
-The simulation itself does not use it.
+The simulation uses a committed extract of it instead (see Reference data below).
 
 ## OBR workbooks (download by hand)
 
@@ -59,6 +59,12 @@ April 2012, with their basis and source. Upratings use the first estimates of ea
 which the ONS later revises, so they do not always match a triple lock computed from today's
 data; `pensionsim validate` shows where and why. Add each new year's uprating when it is
 announced in November.
+
+`data/reference/ons_pension_age_population.csv` holds the GB population of State Pension
+age, in thousands at mid-year, from 2024 to 2075. It is taken from the PERSONS sheet, Table
+3, of the ONS 2024-based national population projections GB summary (principal
+projection), linked above. The savings table uses it to scale savings by projected
+pensioner numbers.
 
 ## Licence
 

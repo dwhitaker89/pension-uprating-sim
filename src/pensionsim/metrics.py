@@ -126,6 +126,7 @@ def savings_table(
     spend_bn: float,
     report_years: Sequence[int],
     net_factor: float = 1.0,
+    caseload: np.ndarray | None = None,
 ) -> pd.DataFrame:
     """Savings of every rule against each baseline, with their spread across paths.
 
@@ -134,8 +135,18 @@ def savings_table(
     those path averages. The ``net_<year>`` columns do the same for single report years.
     Net figures are gross savings times ``net_factor``; ``avg_gross_bn`` is the gross mean.
     ``paths_with_saving_pct`` is the share of paths whose average saving is positive.
+
+    With ``caseload`` (one factor per year, relative to the base year), the
+    ``avg_net_caseload`` columns repeat the average with each year's saving scaled by the
+    number of pensioners. All other columns hold pensioner numbers fixed.
     """
     post = slice(window.reform_idx, len(window.years))
+    if caseload is not None:
+        caseload = np.asarray(caseload, dtype=float)
+        if caseload.shape != (len(window.years),):
+            raise ValueError("caseload must have one factor per year")
+        if np.isnan(caseload[post]).any():
+            raise ValueError("caseload must cover every year from the reform start")
     year_idx = {
         year: t
         for year in report_years
@@ -154,6 +165,9 @@ def savings_table(
                 **_spread("avg_net", path_avg * net_factor),
                 "avg_gross_bn": float(path_avg.mean()),
             }
+            if caseload is not None:
+                scaled = (gross[:, post] * caseload[post]).mean(axis=1)
+                row.update(_spread("avg_net_caseload", scaled * net_factor))
             for year, t in year_idx.items():
                 row.update(_spread(f"net_{year}", gross[:, t] * net_factor))
             row["paths_with_saving_pct"] = 100 * float((path_avg > TIE_TOLERANCE).mean())

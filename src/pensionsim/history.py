@@ -66,3 +66,41 @@ def compare_triple_lock(
     )
     frame.index.name = "uprating_year"
     return frame
+
+
+def load_caseload_factors(path: Path, years: np.ndarray, base_year: int) -> pd.DataFrame:
+    """Projected pension-age population relative to the costing base year.
+
+    Uprating year Y applies to financial year Y to Y+1, whose population is taken as the
+    mean of mid-years Y and Y+1.
+
+    Args:
+        path: CSV with columns ``mid_year`` and ``pension_age_thousands``.
+        years: Uprating years to report.
+        base_year: Costing base year; its factor is 1.
+
+    Returns:
+        Frame indexed by uprating year with ``pension_age_thousands`` (financial-year mean)
+        and ``factor``. Years the projection does not cover are NaN.
+
+    Raises:
+        FileNotFoundError: If the file is missing.
+        ValueError: If columns are missing, years have gaps, or the base year is not covered.
+    """
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found")
+    table = pd.read_csv(path)
+    expected = {"mid_year", "pension_age_thousands"}
+    if not expected.issubset(table.columns):
+        raise ValueError(f"{path} must have columns {sorted(expected)}")
+    series = table.set_index("mid_year")["pension_age_thousands"].sort_index().astype(float)
+    mid_years = series.index.to_list()
+    if mid_years != list(range(mid_years[0], mid_years[-1] + 1)):
+        raise ValueError(f"{path} has gaps in its years")
+    financial = (series + series.shift(-1)) / 2
+    if pd.isna(financial.get(base_year)):
+        raise ValueError(f"{path} does not cover financial year {base_year} to {base_year + 1}")
+    out = pd.DataFrame(index=pd.Index([int(year) for year in years], name="uprating_year"))
+    out["pension_age_thousands"] = financial.reindex(out.index)
+    out["factor"] = out["pension_age_thousands"] / financial[base_year]
+    return out

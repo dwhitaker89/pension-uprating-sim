@@ -18,7 +18,7 @@ from pensionsim.calibration import (
 )
 from pensionsim.config import Config
 from pensionsim.data import obr, ons
-from pensionsim.history import load_official_upratings
+from pensionsim.history import load_caseload_factors, load_official_upratings
 from pensionsim.metrics import (
     Window,
     pension_credit_table,
@@ -368,6 +368,11 @@ def run_simulation(
     if PROPOSAL in runs:
         shown_names.append(PROPOSAL)
     shown = {name: runs[name] for name in dict.fromkeys(shown_names)}
+    caseload = None
+    if cfg.costing.pensioner_projection_file is not None:
+        caseload = load_caseload_factors(
+            cfg.costing.pensioner_projection_file, timeline.years, cfg.costing.base_year
+        )
 
     tables = {
         "summary": summary_table(
@@ -399,12 +404,15 @@ def run_simulation(
             spend_bn=spend_bn,
             report_years=cfg.outputs.report_years,
             net_factor=1.0 - cfg.costing.income_tax_offset,
+            caseload=None if caseload is None else caseload["factor"].to_numpy(),
         ),
         "central_path": (central * 100).add_suffix("_pct").reset_index(),
         "calibration": calibration.to_frame(),
     }
     if errors is not None and not errors.empty:
         tables["obr_forecast_errors"] = errors
+    if caseload is not None:
+        tables["caseload"] = caseload.iloc[timeline.reform_idx :].reset_index()
     if guarantee is not None:
         floored_run = runs.get(PROPOSAL)
         tables["pension_credit"] = pension_credit_table(
@@ -428,6 +436,16 @@ def run_simulation(
             "spend_bn": round(spend_bn, 2),
             "income_tax_offset": cfg.costing.income_tax_offset,
             "reference_rule": cfg.outputs.reference_rule,
+            "pensioner_projection": (
+                None
+                if caseload is None
+                else {
+                    "file": str(cfg.costing.pensioner_projection_file),
+                    "mean_factor_after_reform": round(
+                        float(caseload["factor"].iloc[timeline.reform_idx :].mean()), 4
+                    ),
+                }
+            ),
         },
         "central_path": central_source,
         "long_run": long_run_info,

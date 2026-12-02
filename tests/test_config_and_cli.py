@@ -22,6 +22,10 @@ def test_default_config_loads_and_converts_units() -> None:
     assert cfg.rules.real_cut_cap == pytest.approx(0.02)
     assert cfg.costing.flat_rate_share == pytest.approx(0.85)
     assert cfg.costing.income_tax_offset == pytest.approx(0.16)
+    assert cfg.costing.pensioner_projection_file == (
+        REPO / "data" / "reference" / "ons_pension_age_population.csv"
+    )
+    assert cfg.costing.pensioner_projection_file.is_file()
     assert cfg.pension_credit.state_pension_rule == "anchored_earnings_link"
     assert cfg.pension_credit.floor_state_pension_at_guarantee
     assert cfg.obr.earnings_sheet == "Earnings"

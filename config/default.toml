@@ -144,6 +144,10 @@ flat_rate_share = 0.85
 # caseload in 2026-27, HMRC and DWP), at an average marginal rate of about 22% (about 1m pay
 # 40% or more). Pension Credit and Housing Benefit offsets are not included.
 income_tax_offset = 0.16
+# Savings hold pensioner numbers fixed. As a sensitivity, the savings table also scales each
+# year by the projected pension-age population relative to the base year (ONS 2024-based
+# national population projections, principal projection, GB). Leave empty to skip it.
+pensioner_projection_file = "data/reference/ons_pension_age_population.csv"
 
 [outputs]
 dir = "outputs"

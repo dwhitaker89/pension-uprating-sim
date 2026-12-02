@@ -7,9 +7,10 @@ import pytest
 from pensionsim.backtest import first_unknown_uprating_year, run_backtest
 from pensionsim.config import Config
 from pensionsim.data.obr import ObrInputs
+from pensionsim.metrics import Window, savings_table
 from pensionsim.outputs import savings_markdown
 from pensionsim.processes import fit_var1
-from pensionsim.rules import run_rule
+from pensionsim.rules import RuleParams, run_rule
 from pensionsim.simulation import rule_params, run_simulation
 
 REFORMS = [
@@ -99,6 +100,41 @@ def test_savings_table_matches_summary_and_yearly_savings(
     assert table.loc[("triple_lock", ref), "paths_with_saving_pct"] == 100
 
 
+def test_savings_table_scales_by_projected_pensioner_numbers(
+    cfg: Config, observed_inputs: pd.DataFrame, official: pd.DataFrame
+) -> None:
+    result = run_simulation(cfg, inputs=observed_inputs, official=official, load_obr=False)
+    caseload = result.tables["caseload"].set_index("uprating_year")
+    assert caseload.index[0] == cfg.model.reform_start_year
+    assert (caseload["factor"] > 1).all()
+    table = result.tables["savings_table"].set_index(["baseline", "rule"])
+    row = table.loc[("triple_lock", "proposal")]
+    # Pensioner numbers grow, so scaling raises the saving but by less than the largest factor.
+    assert row["avg_net_bn"] < row["avg_net_caseload_bn"]
+    assert row["avg_net_caseload_bn"] < row["avg_net_bn"] * caseload["factor"].max()
+
+
+def test_savings_table_caseload_of_one_changes_nothing() -> None:
+    years = np.arange(2026, 2032)
+    window = Window(years, base_idx=0, first_projection_idx=1, reform_idx=2)
+    rng = np.random.default_rng(0)
+    cpi = rng.normal(0.02, 0.01, (50, len(years)))
+    earnings = rng.normal(0.035, 0.015, (50, len(years)))
+    runs = {
+        name: run_rule(name, cpi, earnings, RuleParams(), reform_idx=2)
+        for name in ("triple_lock", "anchored_triple_lock", "smoothed_earnings_link")
+    }
+    kwargs = dict(baselines=["triple_lock"], spend_bn=100.0, report_years=[2030])
+    ones = savings_table(runs, window, caseload=np.ones(len(years)), **kwargs)
+    twos = savings_table(runs, window, caseload=np.full(len(years), 2.0), **kwargs)
+    np.testing.assert_allclose(ones["avg_net_caseload_bn"], ones["avg_net_bn"])
+    np.testing.assert_allclose(twos["avg_net_caseload_bn"], 2 * ones["avg_net_bn"])
+    with pytest.raises(ValueError, match="one factor per year"):
+        savings_table(runs, window, caseload=np.ones(3), **kwargs)
+    with pytest.raises(ValueError, match="cover every year"):
+        savings_table(runs, window, caseload=np.full(len(years), np.nan), **kwargs)
+
+
 def test_savings_markdown_has_both_baselines(
     cfg: Config, observed_inputs: pd.DataFrame, official: pd.DataFrame
 ) -> None:
@@ -118,6 +154,7 @@ def test_savings_markdown_has_both_baselines(
     assert "| Triple lock (current) |" in second
     assert "| Proposal |" in first and "| Proposal |" in second
     assert "2035-36" in text and "2030-31 to 2060-61" in text
+    assert "| Average, projected pensioner numbers |" in text
     assert "—" not in text
     assert "-0.0" not in text
 

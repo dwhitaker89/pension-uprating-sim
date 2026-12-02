@@ -9,7 +9,7 @@ This repository simulates how different State Pension uprating rules would play 
 
 **In brief.** The government's reform removes most of the triple lock's ratchet, but keeps a 2.5% minimum rise. In the central case that minimum sets the rise in about two years in five and costs about £3.1bn a year after income tax. CBP's look-back averages the minimum over ten years, but still pays for it, and its rolling window brings past rises back a decade later. Linking the State Pension to earnings, with a Pension Credit guarantee that keeps pace with prices as the floor beneath it, saves about £3.6bn a year more than the reform. No pensioner on the guarantee loses in real terms.
 
-All figures are averages over 2030 to 2060, in 2026-27 earnings terms, after income tax unless stated, with pensioner numbers held fixed. They are central estimates from a model, with the ranges and caveats set out below.
+All figures are averages over 2030 to 2060, in 2026-27 earnings terms, after income tax unless stated, with pensioner numbers held fixed. Allowing for the projected growth in pensioner numbers makes every saving about a fifth larger (see below). They are central estimates from a model, with the ranges and caveats set out below.
 
 ## The rules compared
 
@@ -48,25 +48,25 @@ What the results show:
 
 ## Savings against each baseline
 
-£bn a year, after income tax. Each cell is the mean across the 10,000 paths, with the 10th to 90th percentile in brackets. A negative figure is a cost. "Paths with a saving" is the share of paths in which the rule saves money on average over 2030-31 to 2060-61.
+£bn a year, after income tax. Each cell is the mean across the 10,000 paths, with the 10th to 90th percentile in brackets. A negative figure is a cost. "Paths with a saving" is the share of paths in which the rule saves money on average over 2030-31 to 2060-61. Pensioner numbers are held fixed except in the "projected pensioner numbers" column, which scales each year by the ONS projection of the pension-age population relative to 2026-27.
 
 **(a) Against the current triple lock**
 
-| Rule | Average, 2030-31 to 2060-61 | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
-|---|---|---|---|---|---|---|
-| Government's 2030 reform | 9.9 (6.1 to 13.8) | 2.3 (0.0 to 4.8) | 6.2 (2.5 to 10.1) | 13.5 (7.5 to 19.6) | 20.9 (12.6 to 29.5) | 100% |
-| CBP look-back | 11.5 (7.4 to 15.8) | 6.9 (3.0 to 10.8) | 8.4 (3.8 to 13.3) | 13.9 (7.7 to 20.4) | 19.8 (12.0 to 27.9) | 100% |
-| Reform without the 2.5% floor | 13.0 (7.1 to 19.6) | 5.6 (1.6 to 10.1) | 9.8 (4.1 to 16.2) | 16.8 (8.7 to 26.0) | 24.1 (13.9 to 35.4) | 100% |
-| Proposal | 13.5 (7.4 to 20.2) | 6.3 (2.2 to 10.9) | 10.2 (4.3 to 16.8) | 17.2 (9.0 to 26.4) | 24.5 (14.2 to 35.9) | 100% |
+| Rule | Average, 2030-31 to 2060-61 | Average, projected pensioner numbers | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
+|---|---|---|---|---|---|---|---|
+| Government's 2030 reform | 9.9 (6.1 to 13.8) | 12.4 (7.6 to 17.2) | 2.3 (0.0 to 4.8) | 6.2 (2.5 to 10.1) | 13.5 (7.5 to 19.6) | 20.9 (12.6 to 29.5) | 100% |
+| CBP look-back | 11.5 (7.4 to 15.8) | 14.3 (9.1 to 19.5) | 6.9 (3.0 to 10.8) | 8.4 (3.8 to 13.3) | 13.9 (7.7 to 20.4) | 19.8 (12.0 to 27.9) | 100% |
+| Reform without the 2.5% floor | 13.0 (7.1 to 19.6) | 16.2 (8.9 to 24.3) | 5.6 (1.6 to 10.1) | 9.8 (4.1 to 16.2) | 16.8 (8.7 to 26.0) | 24.1 (13.9 to 35.4) | 100% |
+| Proposal | 13.5 (7.4 to 20.2) | 16.7 (9.2 to 25.0) | 6.3 (2.2 to 10.9) | 10.2 (4.3 to 16.8) | 17.2 (9.0 to 26.4) | 24.5 (14.2 to 35.9) | 100% |
 
 **(b) Against the government's 2030 reform (its stated policy)**
 
-| Rule | Average, 2030-31 to 2060-61 | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
-|---|---|---|---|---|---|---|
-| Triple lock (current) | -9.9 (-13.8 to -6.1) | -2.3 (-4.8 to 0.0) | -6.2 (-10.1 to -2.5) | -13.5 (-19.6 to -7.5) | -20.9 (-29.5 to -12.6) | 0% |
-| CBP look-back | 1.6 (-0.9 to 4.4) | 4.6 (0.8 to 8.4) | 2.2 (-1.5 to 6.6) | 0.4 (-4.2 to 5.6) | -1.1 (-6.9 to 4.5) | 79% |
-| Reform without the 2.5% floor | 3.1 (0.5 to 7.4) | 3.3 (0.0 to 8.3) | 3.6 (0.0 to 10.2) | 3.3 (0.0 to 10.3) | 3.2 (0.0 to 9.5) | 100% |
-| Proposal | 3.6 (0.8 to 8.0) | 4.0 (0.0 to 9.3) | 4.0 (0.0 to 10.8) | 3.7 (0.0 to 10.6) | 3.6 (0.0 to 10.1) | 100% |
+| Rule | Average, 2030-31 to 2060-61 | Average, projected pensioner numbers | 2035-36 | 2040-41 | 2050-51 | 2060-61 | Paths with a saving |
+|---|---|---|---|---|---|---|---|
+| Triple lock (current) | -9.9 (-13.8 to -6.1) | -12.4 (-17.2 to -7.6) | -2.3 (-4.8 to 0.0) | -6.2 (-10.1 to -2.5) | -13.5 (-19.6 to -7.5) | -20.9 (-29.5 to -12.6) | 0% |
+| CBP look-back | 1.6 (-0.9 to 4.4) | 1.9 (-1.2 to 5.3) | 4.6 (0.8 to 8.4) | 2.2 (-1.5 to 6.6) | 0.4 (-4.2 to 5.6) | -1.1 (-6.9 to 4.5) | 79% |
+| Reform without the 2.5% floor | 3.1 (0.5 to 7.4) | 3.8 (0.6 to 9.0) | 3.3 (0.0 to 8.3) | 3.6 (0.0 to 10.2) | 3.3 (0.0 to 10.3) | 3.2 (0.0 to 9.5) | 100% |
+| Proposal | 3.6 (0.8 to 8.0) | 4.4 (1.0 to 9.7) | 4.0 (0.0 to 9.3) | 4.0 (0.0 to 10.8) | 3.7 (0.0 to 10.6) | 3.6 (0.0 to 10.1) | 100% |
 
 Against the triple lock, every option saves more each year, because the gap in the pension's level compounds. Against the reform, the proposal saves a steady £3.6bn to £4.0bn a year. CBP's look-back saves more at first, but its echo turns that into a cost by 2060-61, and it saves money on average in four paths out of five. The table is also in [docs/results/](docs/results/savings_table.md), next to a CSV that adds gross figures and the other rules.
 
@@ -89,10 +89,11 @@ The technical detail is in [README.md](README.md).
 | [IFS back-cast, 2010-2026](https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have) | Are the rules implemented as the IFS reads them? | Matches the IFS's £16bn cost of the old triple lock (£16.0bn) and £9bn saving under the new rules (£9.4bn). It does not reproduce the IFS's 6% real rise (10.3% with CPI), probably a difference in definitions |
 | Hold-out on 16 past OBR forecasts | Would the model have predicted how often the floor binds? | Covered the outcome 10 times out of 16. Every miss under-predicted the floor. Too few independent periods to count as a pass |
 | Three rough estimates built from scratch | Is the size plausible? | Floor £1.1bn to £2.0bn, proposal £1.5bn to £2.9bn. Adding the model's inputs one at a time takes them to £3.2bn and £3.8bn, close to its £3.1bn and £3.6bn |
+| [CBP's report](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it), element by element | Is CBP's rule modelled as CBP set it out? | Yes: every element the report specifies, and CBP's calculator where the report is silent. The model reproduces CBP's saving of over £36bn a year by 2045 against the triple lock (£36.1bn on CBP's likely basis). With CBP's own process model, CBP's rule saves less against the reform and the proposal's lead widens |
 | README against code | Does the code do what the documentation says? | Yes; documentation fixes only |
 | Tripwires | What future data would overturn the claims? | Seven dated checks, from 2027 to 2038 |
 
-Test bands were written down before the tests ran. Details: [falsifiability-pensionsim.md](falsifiability-pensionsim.md), [tripwires-pensionsim.md](tripwires-pensionsim.md), [review/fermi-estimate/](review/fermi-estimate/) and [code-verification-pensionsim.md](code-verification-pensionsim.md).
+Test bands were written down before the tests ran. Details: [falsifiability-pensionsim.md](falsifiability-pensionsim.md), [tripwires-pensionsim.md](tripwires-pensionsim.md), [review/fermi-estimate/](review/fermi-estimate/), [cbp-implementation-check.md](cbp-implementation-check.md) and [code-verification-pensionsim.md](code-verification-pensionsim.md).
 
 ## What could change the answer
 
@@ -115,12 +116,23 @@ Test bands were written down before the tests ran. Details: [falsifiability-pens
 
 The floor costs money because pay and prices are volatile, so the answer depends on how volatile they will be.
 
+**Pensioner numbers.** The central figures hold the number of pensioners fixed, so that differences between rules come only from the rules. The ONS projects the GB pension-age population to be about 21% larger on average over 2030-60 than in 2026-27, and 34% larger by 2060, allowing for State Pension age rising to 68. Scaling each year's saving by that projection:
+
+| Net £bn a year, average 2030-31 to 2060-61 | Fixed (central) | Projected pensioner numbers |
+|---|---|---|
+| Reform against the triple lock | 9.9 | 12.4 |
+| CBP look-back against the reform | 1.6 | 1.9 |
+| Floor's cost (reform without it, against the reform) | 3.1 | 3.8 |
+| Proposal against the reform | 3.6 | 4.4 |
+
+The ranking is unchanged and the proposal's lead over CBP's look-back widens slightly, because growth gives more weight to later years, when the look-back's echo costs money.
+
 **The model.** None of the autoregression's dynamic coefficients is statistically significant on about 25 annual observations. Past forecasts suggest the simulated spread is, if anything, too narrow.
 
 **Policy.** The reform is announced for April 2030 but depends on the next general election. Its catch-up formula has not yet been published; the model follows the IFS's description.
 
 **Not modelled:**
-- growth in pensioner numbers, and the rising share of spending that is triple-locked;
+- the rising share of spending that is triple-locked, as the new State Pension matures (growth in pensioner numbers is a sensitivity only, above);
 - who claims Pension Credit: only [62% of those entitled](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2025) did in 2024-25;
 - discretionary top-ups or other political responses;
 - effects on different groups of pensioners.
@@ -140,7 +152,7 @@ The floor costs money because pay and prices are volatile, so the answer depends
 | [CBP, *Fix the triple lock to save it*](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it) and the [calculator methodology](https://triple-lock.britishprogress.org/methodology) | CBP's look-back rule |
 | [CBP, *How much will the government's Triple Lock reform save?*](https://britishprogress.substack.com/p/how-much-will-the-governments-triple) (2 October 2026) | CBP's view of the reform |
 | [DWP, *State Pension uprating analysis 2026*](https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating) | Validation: official costing of the reform |
-| [ONS, 2024-based national population projections, GB summary](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/tablea12principalprojectiongbsummary) | Validation: pensioner numbers |
+| [ONS, 2024-based national population projections, GB summary](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/tablea12principalprojectiongbsummary) | Projected pensioner numbers (sensitivity) and validation |
 | [IFS, *Savings from triple lock reform could be large but will not be able to fund social care*](https://ifs.org.uk/articles/savings-triple-lock-reform-could-be-large-will-not-be-able-fund-social-care) | Validation: the range of likely savings |
 | [DWP, *Income-related benefits: estimates of take-up*, 2024-25](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2025) | Pension Credit take-up |
 

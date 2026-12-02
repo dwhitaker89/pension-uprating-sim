@@ -158,6 +158,11 @@ times `flat_rate_share` (0.85, the IFS's £131bn), since earnings-related state 
 already rise with CPI. Savings are reported against the triple lock and against
 `reference_rule`, the government's reform. It is announced for April 2030, depends on the
 next election, and is used as the policy baseline.
+As a sensitivity, the savings table also gives each average with every year's saving scaled
+by the projected number of pensioners relative to 2026-27 (`pensioner_projection_file`: the
+ONS 2024-based projection of the GB pension-age population, which allows for State Pension
+age rising to 68 under current law). Over 2030-60 that population is about 21% larger on
+average, so these figures are about a fifth higher. Leave the setting empty to skip it.
 Gross savings are also shown net of income tax: `income_tax_offset` (0.16) is the share of
 each pound of State Pension that comes back as income tax, given that about 72% of people
 over State Pension age pay it, at an average marginal rate of about 22%.
@@ -168,7 +173,8 @@ over State Pension age pay it, at an average marginal rate of about 22%.
 | `uprating_by_year.csv` | Mean and spread of each year's uprating, and how far it exceeds the triple lock inputs |
 | `ratio_percentiles.csv`, `ratio_fan.png` | Pension-to-earnings ratio by year: mean, 10th, 50th and 90th percentiles |
 | `savings_vs_triple_lock.csv`, `savings_vs_anchored_triple_lock.csv` | Gross savings by year against the triple lock and against the government's reform |
-| `savings_table.csv`, `savings_table.md` | Savings of every rule against the triple lock and against the government's reform, net of income tax: the average from the reform's start and each report year, with the 10th and 90th percentiles across paths and the share of paths with a saving. The Markdown file shows the main rules as two tables, one per baseline. A snapshot of the central run is in `docs/results/` |
+| `savings_table.csv`, `savings_table.md` | Savings of every rule against the triple lock and against the government's reform, net of income tax: the average from the reform's start and each report year, with the 10th and 90th percentiles across paths and the share of paths with a saving. With a pensioner projection, the average is repeated with projected pensioner numbers. The Markdown file shows the main rules as two tables, one per baseline. A snapshot of the central run is in `docs/results/` |
+| `caseload.csv` | Projected pension-age population for each financial year from the reform, and its ratio to 2026-27 |
 | `pension_credit.csv` | Guarantee statistics for the proposal, including how often the guarantee would overtake the full new State Pension with and without the floor |
 | `central_path.csv`, `calibration.csv` | The central path, and OBR error spreads against model spreads by horizon |
 | `obr_forecast_errors.csv` | Each past OBR forecast used in the calibration, with its horizon, outturn and error |
@@ -193,6 +199,12 @@ checks are in `tripwires-pensionsim.md`.
 - **Hold-out.** On 16 past OBR forecasts, the model's spread for how often the 2.5% floor sets
   the reform's rise covered the outcome 10 times. Where it missed, it predicted the floor
   would bind less often than it did. Too few independent windows to count as a pass.
+- **CBP's report.** `cbp-implementation-check.md` compares `cbp_lookback` with *Fix the triple
+  lock to save it*, element by element, and with CBP's calculator where the report is silent.
+  The rule matches. The model reproduces CBP's saving of over £36bn a year by 2045 (£36.1bn in
+  cash, with projected pensioner numbers, across all State Pension spending). CBP's £6.2bn in
+  2030 implies the rule starting in 2026 or 2027. With CBP's own process model (independent
+  AR(1)), the CBP rule saves less against the reform and the proposal's lead widens.
 
 ## Limitations
 
@@ -216,7 +228,10 @@ checks are in `tripwires-pensionsim.md`.
   rules swapped places.
 - **Small sample.** The VAR is fitted to about 25 annual observations, including the
   pandemic and the 2022-23 energy shock. Shocks are normal, so tails may be too thin.
-- **No demographics.** Savings hold the pensioner population fixed.
+- **Demographics.** Savings hold the pensioner population fixed, so the comparison between
+  rules is clean but the £ figures are conservative; the savings table shows the average
+  with projected pensioner numbers as a sensitivity. The share of spending that is
+  triple-locked is also held at 85%, though it will rise as the new State Pension matures.
 - **No discretion.** Rules are applied mechanically, with no suspensions such as April 2022.
   A government that topped up every real-terms cut under `earnings_link` would turn it into
   the double lock, whose savings are about half as large. In the proposal, the floor at the
@@ -258,9 +273,11 @@ src/pensionsim/
 tests/
 review/falsifiability/       scripts behind the falsifiability tests and tripwire bands
 review/fermi-estimate/       independent rough estimates of the floor's cost and the proposal's saving
+review/cbp-check/            script comparing the CBP rule with the figures in CBP's report
 EXPLAINER.md                 plain-English guide, results and data sources
 docs/figures/                charts used in the explainer
-docs/results/                savings table from the central run (CSV and Markdown)
+docs/results/                savings table and pensioner projection from the central run
+cbp-implementation-check.md  the CBP rule checked against CBP's report and calculator
 crux-analysis-*.md           crux analysis
 code-verification-*.md       this README checked against the code
 falsifiability-*.md, tripwires-*.md    tests against independent data, and future checks

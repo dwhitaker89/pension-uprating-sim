@@ -109,6 +109,7 @@ class CostingConfig:
     base_year: int
     flat_rate_share: float
     income_tax_offset: float
+    pensioner_projection_file: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -354,6 +355,11 @@ def load_config(path: Path, root: Path | None = None) -> Config:
         base_year=_get(cost_t, "base_year", int, "costing"),
         flat_rate_share=_get(cost_t, "flat_rate_share", float, "costing"),
         income_tax_offset=_get(cost_t, "income_tax_offset", float, "costing", default=0.0),
+        pensioner_projection_file=(
+            resolve(projection)
+            if (projection := _optional_text(cost_t, "pensioner_projection_file", "costing"))
+            else None
+        ),
     )
     _check(0 < costing.flat_rate_share <= 1, "[costing] flat_rate_share must be in (0, 1]")
     _check(0 <= costing.income_tax_offset < 1, "[costing] income_tax_offset must be in [0, 1)")

@@ -81,7 +81,10 @@ def savings_markdown(
         if column.startswith("net_") and column.endswith("_bn") and column.count("_") == 2
     )
     start, end = period
+    with_caseload = "avg_net_caseload_bn" in table.columns
     header = ["Rule", f"Average, {_financial_year(start)} to {_financial_year(end)}"]
+    if with_caseload:
+        header.append("Average, projected pensioner numbers")
     header += [_financial_year(year) for year in years]
     header.append("Paths with a saving")
     panels = (
@@ -92,8 +95,14 @@ def savings_markdown(
         "# Simulated savings from each uprating rule",
         "",
         f"£bn a year in 2026-27 earnings terms, net of income tax "
-        f"({income_tax_offset:.0%} of each pound), with pensioner numbers held fixed. "
-        f"Each cell is the mean across {n_sims:,} simulated paths, with the 10th to 90th "
+        f"({income_tax_offset:.0%} of each pound), with pensioner numbers held fixed"
+        + (
+            ' except in the "projected pensioner numbers" column, which scales each year by '
+            "the ONS-projected pension-age population relative to 2026-27. "
+            if with_caseload
+            else ". "
+        )
+        + f"Each cell is the mean across {n_sims:,} simulated paths, with the 10th to 90th "
         "percentile in brackets. A negative figure is a cost. "
         '"Paths with a saving" is the share of paths whose average saving is positive.',
         "",
@@ -107,6 +116,8 @@ def savings_markdown(
                 continue
             row = rows.loc[rule]
             cells = [LABELS.get(rule, rule), _cell(row, "avg_net")]
+            if with_caseload:
+                cells.append(_cell(row, "avg_net_caseload"))
             cells += [_cell(row, f"net_{year}") for year in years]
             cells.append(f"{row['paths_with_saving_pct']:.0f}%")
             lines.append("| " + " | ".join(cells) + " |")
