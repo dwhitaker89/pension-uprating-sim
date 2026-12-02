@@ -1,8 +1,9 @@
 # pensionsim
 
 Stochastic simulation of UK State Pension uprating rules. It compares the current triple
-lock with reform options, including the Centre for British Progress (CBP) look-back
-proposal, the government's announced reform from 2030-31 (the policy baseline), and a proposal: an
+lock with reform options, including the
+[Centre for British Progress (CBP) look-back proposal](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it),
+the government's announced reform from 2030-31 (the policy baseline), and a proposal: an
 earnings link anchored to 2030 that never falls below a Pension Credit guarantee given full
 inflation protection. CPI inflation and earnings growth are
 simulated with an annual VAR, centred on the latest OBR forecast and with shocks calibrated
@@ -271,7 +272,8 @@ falsifiability-*.md, tripwires-*.md    tests against independent data, and futur
 - OBR Historical official forecasts database (Autumn 2026); *Economic and fiscal outlook*,
   October 2026, detailed forecast tables: economy (Tables 1.6 and 1.7); *Long-term economic
   determinants* (May 2026).
-- CBP, *Fix the triple lock to save it* (November 2025), and its triple lock calculator
+- CBP, [*Fix the triple lock to save it*](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it) (Ezra Cohen and Matthew Stubbs,
+  19 November 2025), and its triple lock calculator
   methodology: https://triple-lock.britishprogress.org/methodology
 - IFS, *How will the new triple lock work, and what effects will it have?* (2026), and
   *What do you need to know about the triple lock?* (2026).
