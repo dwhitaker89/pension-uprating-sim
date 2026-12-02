@@ -1,0 +1,178 @@
+# Default run configuration for pensionsim.
+# Relative paths are resolved against the repository root (the directory you run from,
+# or --root). Rates are in per cent unless a key says otherwise.
+#
+# Timing convention: an "uprating year" Y is the April Y uprating, which applies to the
+# financial year Y-(Y+1) and is set by CPI inflation in September Y-1 and average weekly
+# earnings growth in May to July Y-1.
+
+[data]
+raw_dir = "data/raw"
+reference_dir = "data/reference"
+# First uprating year used to fit the VAR. AWE three-month growth (KAC3) starts in 2001,
+# so 2002 is the first uprating year with both inputs.
+history_start_year = 2002
+
+[data.cpi]
+# CPI annual rate, all items (ONS series D7G7, dataset MM23). September value sets the uprating.
+cdid = "D7G7"
+dataset = "MM23"
+topic = "economy/inflationandpriceindices"
+month = "SEP"
+
+[data.earnings]
+# AWE whole economy, total pay, three-month average year-on-year growth (ONS series KAC3,
+# dataset LMS). The July value covers May to July and sets the uprating.
+cdid = "KAC3"
+dataset = "LMS"
+topic = "employmentandlabourmarket/peopleinwork/earningsandworkinghours"
+month = "JUL"
+
+[obr]
+# The OBR site does not allow scripted downloads. Download these by hand from
+# https://obr.uk/data/ and save them under data/raw/obr/ (see data/README.md).
+hofd_file = "data/raw/obr/historical-official-forecasts-database.xlsx"
+cpi_sheet = "CPI"
+# Sheet holding the average earnings growth forecasts (the OBR's wages and salaries per
+# employee). Run `pensionsim inspect-obr` to list the sheets. Leave blank to use OBR
+# forecasts for CPI only.
+earnings_sheet = "Earnings"
+# Layout of each sheet: period labels on header_row, one forecast vintage per row from
+# first_data_row, vintage label in the first column. Both are 1-based. A row labelled
+# "Outturn data" below the vintages, if present, supplies the outturns for forecast errors.
+header_row = 4
+first_data_row = 5
+# Long-term economic determinants workbook, used only if [long_run] leaves a value out.
+lted_file = "data/raw/obr/long-term-economic-determinants.xlsx"
+lted_sheet = ""
+# Central path: "efo" takes quarterly forecasts from the latest EFO's detailed economy
+# tables (September CPI from Q3; May to July earnings from two-thirds Q2 plus one-third
+# Q3), falling back to the database if the file is missing. "hofd" uses the database's
+# annual (calendar year) forecasts.
+central_source = "efo"
+efo_file = "data/raw/obr/efo-october-2026-economy.xlsx"
+efo_cpi_sheet = "1.7"
+efo_earnings_sheet = "1.6"
+# Database vintage for the central path. Blank means the EFO file or, failing that, the
+# latest vintage. Naming one (such as "March 2026") overrides central_source.
+central_vintage = ""
+# Years over which the central path moves linearly from the last OBR forecast year to the
+# long-run values.
+fade_years = 5
+# false: ignore OBR forecasts for the central path and use VAR mean reversion instead.
+use_forecast_paths = true
+# Scale the simulated shocks so their spread at each horizon matches the OBR's past
+# forecast errors. If false, or if the database is missing, the VAR residuals are used.
+calibrate_to_forecast_errors = true
+max_error_horizon = 4
+error_vintages_from = 2010
+# Used only for variables without an "Outturn data" row: a period then counts as having an
+# outturn once a vintage is published this many months after it ends, and the latest such
+# vintage's figure is used.
+outturn_lag_months = 3
+
+[long_run]
+# Long-run values the central path converges to, from the OBR's Long-term economic
+# determinants (May 2026), "Growth rate assumptions" sheet: CPI at the 2% target and
+# average earnings growth of 3.75%. The OBR's own long-run triple lock assumption is
+# earnings growth plus 0.6 percentage points (4.31%).
+# Delete a key to read that value from the LTED workbook instead.
+cpi_pct = 2.0
+earnings_pct = 3.755
+
+[model]
+n_sims = 10000
+seed = 20261201
+# Last uprating year projected.
+end_year = 2060
+# First uprating year under each reform rule. The government's reform starts in 2030-31.
+reform_start_year = 2030
+# true: VAR(1) in which inflation can feed into later pay growth, with correlated shocks.
+# false: independent AR(1) processes with uncorrelated shocks, a sensitivity test. (CBP's
+# calculator differs: a monthly model in which earnings respond to inflation one and two
+# months earlier.)
+wage_feedback = true
+
+[rules]
+# Rules to simulate. The triple lock is always run as the baseline for savings.
+compare = [
+    "triple_lock",
+    "cbp_lookback",
+    "anchored_triple_lock",
+    "smoothed_earnings_link",
+    "earnings_link",
+    "anchored_earnings_link",
+    "double_lock",
+]
+lookback_window = 10
+# Years of earnings growth averaged by the earnings link (1 = the latest year only).
+earnings_smoothing_years = 1
+floor_pct = 2.5
+# Largest real-terms cut the cushioned earnings link allows in a year (percentage points).
+# The cushioned link is kept for sensitivity tests: once the State Pension is floored at
+# the Pension Credit guarantee, the cushion never binds, so the proposal does not use it.
+real_cut_cap_pct = 2.0
+
+[pension_credit]
+enabled = true
+# Rule for the Pension Credit standard minimum guarantee under the proposal...
+guarantee_rule = "smoothed_earnings_link"
+# ...paired with this rule for the State Pension.
+state_pension_rule = "anchored_earnings_link"
+# Keep the full new State Pension at or above the guarantee: in a year when the protected
+# guarantee would overtake it, the State Pension rises just enough to match, so nobody living
+# on the full State Pension is drawn into Pension Credit. The combined rule is reported as
+# "proposal" in the outputs.
+floor_state_pension_at_guarantee = true
+# 2026-27 weekly rates for a single pensioner (DWP benefit and pension rates 2026-27).
+guarantee_weekly = 238.00
+full_new_state_pension_weekly = 241.30
+# Optional: Pension Credit spending in the costing base year (GBP bn), to express the cost
+# of inflation protection in pounds. Leave out to report percentages only.
+# spend_bn = 6.5
+
+[costing]
+# State Pension spending in the base year (GBP bn). 2026-27: GBP 154bn (IFS).
+state_pension_spend_bn = 154.0
+base_year = 2026
+# Share of that spending uprated by the rule being tested. Earnings-related state pensions
+# already rise with CPI; the triple-locked flat-rate parts are GBP 131bn of the GBP 154bn
+# (IFS, "What do you need to know about the triple lock?", 2026).
+flat_rate_share = 0.85
+# Share of each pound of State Pension that returns to the Exchequer as income tax, used for
+# net savings. About 72% of people over State Pension age pay income tax (9.58m of a 13.3m
+# caseload in 2026-27, HMRC and DWP), at an average marginal rate of about 22% (about 1m pay
+# 40% or more). Pension Credit and Housing Benefit offsets are not included.
+income_tax_offset = 0.16
+
+[outputs]
+dir = "outputs"
+# A "catch-up jump" is a year in which the uprating exceeds CPI, earnings growth and the
+# floor by more than this many percentage points.
+jump_threshold_pp = 4.0
+report_years = [2035, 2040, 2050, 2060]
+# Rule that costs are also compared against, in addition to the triple lock. The government
+# announced this reform in September 2026 for April 2030 (it depends on the next election);
+# it is used as the policy baseline.
+reference_rule = "anchored_triple_lock"
+plots = true
+
+[backtest]
+first_vintage_year = 2010
+n_sims = 2000
+max_years = 10
+rules = [
+    "triple_lock",
+    "cbp_lookback",
+    "anchored_triple_lock",
+    "earnings_link",
+    "anchored_earnings_link",
+]
+
+[demo]
+# Deterministic example: steady earnings growth and CPI, with one inflation spike.
+earnings_growth_pct = 4.0
+cpi_pct = 2.0
+spike_cpi_pct = 10.0
+years = 40
+spike_year = 10

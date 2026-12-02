@@ -1,0 +1,138 @@
+# Explainer: how much should the State Pension rise each year?
+
+This repository simulates how different State Pension uprating rules would play out from April 2030, across 10,000 possible paths for inflation and pay. It compares:
+
+- the current triple lock;
+- the reform the government has announced for April 2030;
+- the Centre for British Progress (CBP) ten-year look-back;
+- an alternative: link the State Pension to earnings, drop the 2.5% minimum, and protect the poorest through Pension Credit instead.
+
+**In brief.** The government's reform removes most of the triple lock's ratchet, but keeps a 2.5% minimum rise. In the central case that minimum sets the rise in about two years in five and costs about £3.1bn a year after income tax. CBP's look-back averages the minimum over ten years, but still pays for it, and its rolling window brings past rises back a decade later. Linking the State Pension to earnings, with a Pension Credit guarantee that keeps pace with prices as the floor beneath it, saves about £3.6bn a year more than the reform. No pensioner on the guarantee loses in real terms.
+
+All figures are averages over 2030 to 2060, in 2026-27 earnings terms, after income tax unless stated, with pensioner numbers held fixed. They are central estimates from a model, with the ranges and caveats set out below.
+
+## The rules compared
+
+| Rule | Each April the State Pension rises by... |
+|---|---|
+| **Triple lock** (current) | the highest of CPI inflation, earnings growth and 2.5% |
+| **Government reform** (announced for April 2030) | the highest of CPI, 2.5%, and the catch-up needed to restore its link with earnings since 2030 |
+| **CBP look-back** ([*Fix the triple lock to save it*](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it), November 2025) | the higher of CPI and the catch-up needed for its growth over the last ten years to match the higher of earnings growth and 2.5% a year |
+| **Reform without the 2.5% floor** | the higher of CPI and the catch-up to earnings since 2030 |
+| **Proposal** | earnings growth since 2030, never cut in cash terms and never below the Pension Credit guarantee. The guarantee itself rises by the higher of CPI and the catch-up to earnings |
+
+"Inflation" is CPI in the September before each April uprating. "Earnings growth" is average weekly earnings (AWE) growth over May to July. These are the measures DWP uses.
+
+## Main results (central case)
+
+| Rule | Saving against the triple lock, £bn a year | Saving against the reform, £bn a year | State Pension relative to earnings in 2060, change since 2026-27 (10th to 90th percentile) | Years with a real-terms fall |
+|---|---|---|---|---|
+| Triple lock | – | -9.9 | +25.2% (+15.1% to +36.3%) | none |
+| Government reform | 9.9 | – | +6.2% (+1.0% to +13.1%) | none |
+| CBP look-back | 11.5 | 1.6 | +7.2% (+1.9% to +14.3%) | none |
+| Reform without the 2.5% floor | 13.0 | 3.1 | +3.3% (+0.3% to +6.7%) | none |
+| Proposal | 13.5 | 3.6 | +2.9% (+0.1% to +6.1%) | 20%, never more than 1.4% |
+
+Savings are after income tax; divide by 0.84 for the gross figure. Every rule includes a 2.6% rise relative to earnings from the triple lock before 2030.
+
+![State Pension relative to average earnings under each rule](docs/figures/ratio_fan.png)
+
+What the results show:
+
+1. **The reform's 2.5% floor is costly.** With CPI expected at its 2% target, the floor sets the reform's rise in 43% of years. That cost is £3.1bn a year compared with the same rule without the floor. The minimum guards against neither inflation (the CPI leg does that) nor falling behind earnings (the catch-up does that).
+2. **CBP's look-back keeps the floor and adds an echo.** Its 2.5% minimum is averaged over ten years, which halves its cost, but it still costs £1.2bn a year. Because the pension can never fall below its level relative to earnings ten years earlier, a past rise comes back a decade later. It saves £5.5bn more than the reform in 2035 (before tax), but by 2060 it costs £1.3bn more.
+3. **The proposal saves the most, with a bounded real-terms cost.**
+   - It saves £3.6bn a year more than the reform, and more than CBP's look-back in about three of every four simulated paths.
+   - In return, the State Pension falls in real terms in about one year in five. It never falls more than 1.4% behind prices, because it can never drop below the guarantee: 98.6% of the full new State Pension in 2026-27 (£238.00 against £241.30 a week), and rising at least with prices.
+   - Anyone on the guarantee never loses in real terms. With the floor, the guarantee never overtakes the full new State Pension; without it, it would in about one year in five.
+
+## How the model works
+
+1. **Timing.** Each April uprating uses the previous September's CPI and May to July AWE growth. The model uses DWP's actual upratings for 2012 to 2027, simulates from 2028, and applies the triple lock until each reform starts in April 2030.
+2. **Simulating inflation and pay.** CPI and AWE growth follow a vector autoregression fitted to the annual uprating inputs from 2002 to 2027. Shocks are scaled so the model's forecast errors, one to four years ahead, match the spread of the OBR's own past forecast errors. The 10,000 paths are centred on the OBR's October 2026 forecast for the 2028 to 2032 upratings. Over the next five years the centre fades to the OBR's long-run assumptions: CPI of 2.0% and earnings growth of 3.755%.
+3. **Applying the rules.** Every rule is applied to the same 10,000 paths, so differences between rules come only from the rules.
+4. **Costing.** The triple-locked part of the State Pension costs about £131bn in 2026-27: £154bn of State Pension spending, of which 85% is the flat-rate basic and new State Pension. A rule's cost is the gap in the pension relative to earnings, multiplied by that base. Savings are net of income tax at 16% (about 72% of people over State Pension age pay income tax, at an average marginal rate of about 22%).
+5. **Pension Credit.** The guarantee is uprated by the "reform without the floor" rule. Under the proposal the State Pension rises just enough to stay level with it whenever earnings fall behind prices. Only the annual uprating rule is linked, so a discretionary increase in Pension Credit would stay targeted.
+
+The technical detail is in [README.md](README.md).
+
+## How it was tested
+
+| Check | Question | Result |
+|---|---|---|
+| Rebuild official upratings, 2012-2027 | Does the data pipeline reproduce what DWP actually paid? | Yes, apart from later ONS revisions (up to 0.3 points) and the 2022 suspension |
+| [DWP's costing of the reform](https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating) | Is the cash scale right? | With cash terms and projected pensioner numbers aligned, the model gives £11.7bn in 2039-40 and £39.3bn in 2049-50, against DWP's £15bn and £50bn. That is inside the ±25% band set in advance, but about a fifth low, so the £ figures here are probably conservative |
+| [IFS back-cast, 2010-2026](https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have) | Are the rules implemented as the IFS reads them? | Matches the IFS's £16bn cost of the old triple lock (£16.0bn) and £9bn saving under the new rules (£9.4bn). It does not reproduce the IFS's 6% real rise (10.3% with CPI), probably a difference in definitions |
+| Hold-out on 16 past OBR forecasts | Would the model have predicted how often the floor binds? | Covered the outcome 10 times out of 16. Every miss under-predicted the floor. Too few independent periods to count as a pass |
+| Three rough estimates built from scratch | Is the size plausible? | Floor £1.1bn to £2.0bn, proposal £1.5bn to £2.9bn. Adding the model's inputs one at a time takes them to £3.2bn and £3.8bn, close to its £3.1bn and £3.6bn |
+| README against code | Does the code do what the documentation says? | Yes; documentation fixes only |
+| Tripwires | What future data would overturn the claims? | Seven dated checks, from 2027 to 2038 |
+
+Test bands were written down before the tests ran. Details: [falsifiability-pensionsim.md](falsifiability-pensionsim.md), [tripwires-pensionsim.md](tripwires-pensionsim.md), [review/fermi-estimate/](review/fermi-estimate/) and [code-verification-pensionsim.md](code-verification-pensionsim.md).
+
+## What could change the answer
+
+**The pay measure.** The OBR forecasts National Accounts average earnings, not AWE. AWE has grown 0.34 points a year faster on average since 2010, and 0.83 points faster since 2020. If that continues, the floor binds less often:
+
+| Scenario | Floor sets the reform's rise | Floor's cost | Proposal's saving against the reform | Proposal ÷ CBP look-back |
+|---|---|---|---|---|
+| Central | 43% of years | £3.1bn | £3.6bn | 2.2 |
+| AWE 0.8 points above the OBR path, 2028 on | 39% | £2.3bn | £2.6bn | 1.6 |
+| AWE 0.34 points above throughout | 35% | £1.7bn | £2.0bn | 1.6 |
+
+**Pay growth and volatility.** The proposal's saving against the reform:
+
+| Assumption | Saving |
+|---|---|
+| Long-run pay growth of 4.5% | £1.6bn |
+| Long-run pay growth of 3.0% | £8.8bn |
+| Shocks 1.5 times as large | £9.4bn |
+| Shocks half as large | £0.5bn (CBP's look-back then saves more) |
+
+The floor costs money because pay and prices are volatile, so the answer depends on how volatile they will be.
+
+**The model.** None of the autoregression's dynamic coefficients is statistically significant on about 25 annual observations. Past forecasts suggest the simulated spread is, if anything, too narrow.
+
+**Policy.** The reform is announced for April 2030 but depends on the next general election. Its catch-up formula has not yet been published; the model follows the IFS's description.
+
+**Not modelled:**
+- growth in pensioner numbers, and the rising share of spending that is triple-locked;
+- who claims Pension Credit: only [62% of those entitled](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2025) did in 2024-25;
+- discretionary top-ups or other political responses;
+- effects on different groups of pensioners.
+
+## Data sources
+
+| Source | Used for |
+|---|---|
+| [ONS, CPI annual rate (D7G7)](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23) | September CPI for each uprating, 2002 onwards |
+| [ONS, AWE total pay growth, three-month average (KAC3)](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kac3/lms) | May to July earnings growth for each uprating |
+| [OBR, *Economic and fiscal outlook*, October 2026](https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/), detailed economy tables 1.6 and 1.7 | Central path for 2028 to 2032 |
+| [OBR, Historical official forecasts database and *Long-term economic determinants* (May 2026)](https://obr.uk/data/) | Past forecast errors (calibration and backtest); long-run CPI and earnings growth |
+| [GOV.UK, *Benefit and pension rates 2026 to 2027*](https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027) and DWP statutory uprating reviews | Official upratings 2012-2027; full new State Pension £241.30, Pension Credit guarantee £238.00 |
+| [IFS, *How will the new triple lock work and what effects will it have?*](https://ifs.org.uk/articles/how-will-new-triple-lock-work-and-what-effects-will-it-have) | The reform's design; historical back-cast |
+| [IFS, *What do you need to know about the triple lock?*](https://ifs.org.uk/articles/what-do-you-need-know-about-triple-lock) | State Pension spending of £154bn, of which £131bn is triple-locked |
+| HMRC and DWP figures on income taxpayers and the State Pension caseload, as reported by [Full Fact](https://fullfact.org/economy/nigel-farage-income-tax-threshold-freeze/) | Income tax offset (16%): 9.58m of 13.3m people over State Pension age pay income tax |
+| [CBP, *Fix the triple lock to save it*](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it) and the [calculator methodology](https://triple-lock.britishprogress.org/methodology) | CBP's look-back rule |
+| [CBP, *How much will the government's Triple Lock reform save?*](https://britishprogress.substack.com/p/how-much-will-the-governments-triple) (2 October 2026) | CBP's view of the reform |
+| [DWP, *State Pension uprating analysis 2026*](https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating) | Validation: official costing of the reform |
+| [ONS, 2024-based national population projections, GB summary](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/tablea12principalprojectiongbsummary) | Validation: pensioner numbers |
+| [IFS, *Savings from triple lock reform could be large but will not be able to fund social care*](https://ifs.org.uk/articles/savings-triple-lock-reform-could-be-large-will-not-be-able-fund-social-care) | Validation: the range of likely savings |
+| [DWP, *Income-related benefits: estimates of take-up*, 2024-25](https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-ending-2025) | Pension Credit take-up |
+
+Downloaded data files are not committed. [data/README.md](data/README.md) explains how to fetch them.
+
+## Reproducing the results
+
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run pensionsim fetch-ons     # downloads the ONS series
+# save the three OBR workbooks named in data/README.md into data/raw/obr/
+uv run pensionsim simulate      # writes tables and charts to outputs/
+uv run pensionsim backtest      # past OBR forecasts
+uv run pytest                   # tests, no network needed
+```
+
+Results are reproducible from the seed in `config/default.toml` and the pinned `uv.lock`.

@@ -1,0 +1,239 @@
+"""Summary statistics for simulated uprating rules.
+
+All ratios are the pension relative to average earnings, indexed to 1 in the costing base
+year. Savings hold the number of pensioners fixed and are in base-year earnings terms, so
+GBP 1bn means the same share of national pay in every year.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from pensionsim.rules import DESCRIPTIONS, RuleRun
+
+PERCENTILES = (10, 50, 90)
+
+
+TIE_TOLERANCE = 1e-9
+
+
+@dataclass(frozen=True)
+class Window:
+    """Indices that the statistics refer to."""
+
+    years: np.ndarray
+    base_idx: int
+    first_projection_idx: int
+    reform_idx: int
+
+    def index_of(self, year: int) -> int | None:
+        matches = np.flatnonzero(self.years == year)
+        return int(matches[0]) if matches.size else None
+
+
+def relative_ratio(run: RuleRun, window: Window) -> np.ndarray:
+    """Pension-to-earnings ratio relative to the base year, shape (n_paths, n_years)."""
+    ratio = run.ratio
+    return ratio / ratio[:, [window.base_idx]]
+
+
+def ratio_percentiles(runs: dict[str, RuleRun], window: Window) -> pd.DataFrame:
+    """Mean and percentiles of the relative ratio for each rule and projection year."""
+    rows = []
+    for name, run in runs.items():
+        relative = relative_ratio(run, window)
+        for t in range(window.first_projection_idx, len(window.years)):
+            column = relative[:, t]
+            rows.append(
+                {
+                    "rule": name,
+                    "uprating_year": int(window.years[t]),
+                    "mean": float(column.mean()),
+                    **{f"p{q}": float(np.percentile(column, q)) for q in PERCENTILES},
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def uprating_by_year(
+    runs: dict[str, RuleRun],
+    window: Window,
+    *,
+    cpi: np.ndarray,
+    earnings: np.ndarray,
+    floor: float,
+) -> pd.DataFrame:
+    """Mean and spread of each year's uprating, and its excess over the triple lock inputs."""
+    highest_input = np.maximum(np.maximum(cpi, earnings), floor)
+    rows = []
+    for name, run in runs.items():
+        for t in range(window.first_projection_idx, len(window.years)):
+            uprating = run.uprating[:, t]
+            excess = uprating - highest_input[:, t]
+            rows.append(
+                {
+                    "rule": name,
+                    "uprating_year": int(window.years[t]),
+                    "mean_pct": 100 * float(uprating.mean()),
+                    "p10_pct": 100 * float(np.percentile(uprating, 10)),
+                    "p90_pct": 100 * float(np.percentile(uprating, 90)),
+                    "mean_excess_over_inputs_pp": 100 * float(excess.mean()),
+                    "paths_excess_over_2pp_pct": 100 * float((excess > 0.02).mean()),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def savings_by_year(
+    runs: dict[str, RuleRun], window: Window, *, baseline: str, spend_bn: float
+) -> pd.DataFrame:
+    """Savings against the baseline rule (GBP bn, base-year earnings terms) by year."""
+    base = relative_ratio(runs[baseline], window)
+    rows = []
+    for name, run in runs.items():
+        saving = spend_bn * (base - relative_ratio(run, window))
+        for t in range(window.reform_idx, len(window.years)):
+            column = saving[:, t]
+            rows.append(
+                {
+                    "rule": name,
+                    "uprating_year": int(window.years[t]),
+                    "mean_bn": float(column.mean()),
+                    **{f"p{q}_bn": float(np.percentile(column, q)) for q in PERCENTILES},
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def summary_table(
+    runs: dict[str, RuleRun],
+    window: Window,
+    *,
+    cpi: np.ndarray,
+    earnings: np.ndarray,
+    spend_bn: float,
+    reference_rule: str,
+    report_years: Sequence[int],
+    jump_threshold: float,
+    floor: float,
+    net_factor: float = 1.0,
+) -> pd.DataFrame:
+    """One row per rule with level, cost and behaviour statistics after the reform starts.
+
+    Savings are in GBP bn in base-year earnings terms, against the triple lock and against
+    ``reference_rule``. Gross savings are multiplied by ``net_factor`` to give savings net
+    of the income tax the State Pension would have paid back.
+
+    A catch-up jump is a year in which the uprating exceeds CPI, earnings growth and the
+    floor by at least ``jump_threshold``: something no single-year triple lock input
+    explains.
+    """
+    post = slice(window.reform_idx, len(window.years))
+    triple = runs["triple_lock"].ratio
+    reference = runs[reference_rule].ratio
+    triple_relative = relative_ratio(runs["triple_lock"], window)
+    reference_relative = relative_ratio(runs[reference_rule], window)
+    highest_input = np.maximum(np.maximum(cpi, earnings), floor)[:, post]
+    rows = []
+    for name, run in runs.items():
+        relative = relative_ratio(run, window)
+        uprating = run.uprating[:, post]
+        row: dict[str, object] = {
+            "rule": name,
+            "description": DESCRIPTIONS.get(name, name),
+            "ratio_change_end_mean_pct": 100 * float(relative[:, -1].mean() - 1),
+            "ratio_change_end_p10_pct": 100 * float(np.percentile(relative[:, -1], 10) - 1),
+            "ratio_change_end_p90_pct": 100 * float(np.percentile(relative[:, -1], 90) - 1),
+            "ratio_change_avg_pct": 100 * float(relative[:, post].mean() - 1),
+            "cost_vs_triple_lock_avg_pct": 100
+            * float((run.ratio[:, post] / triple[:, post]).mean() - 1),
+            f"cost_vs_{reference_rule}_avg_pct": 100
+            * float((run.ratio[:, post] / reference[:, post]).mean() - 1),
+        }
+        for label, base in (("triple_lock", triple_relative), (reference_rule, reference_relative)):
+            gross = spend_bn * float((base[:, post] - relative[:, post]).mean())
+            row[f"saving_vs_{label}_avg_bn"] = gross
+            row[f"saving_vs_{label}_avg_net_bn"] = gross * net_factor
+        for year in report_years:
+            t = window.index_of(year)
+            if t is not None and t >= window.reform_idx:
+                for label, base in (
+                    ("triple_lock", triple_relative),
+                    (reference_rule, reference_relative),
+                ):
+                    row[f"saving_vs_{label}_{year}_bn"] = spend_bn * float(
+                        (base[:, t] - relative[:, t]).mean()
+                    )
+        row["paths_with_catch_up_jump_pct"] = 100 * float(
+            (uprating > highest_input + jump_threshold).any(axis=1).mean()
+        )
+        # Comparable with the OBR's long-run triple lock assumption of earnings plus 0.6pp.
+        row["uprating_minus_earnings_avg_pp"] = 100 * float((uprating - earnings[:, post]).mean())
+        row["uprating_sd_pp"] = 100 * float(uprating.std(axis=1).mean())
+        row["real_terms_cut_years_pct"] = 100 * float((uprating < cpi[:, post] - 1e-12).mean())
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def pension_credit_table(
+    *,
+    guarantee: RuleRun,
+    state_pension: RuleRun,
+    earnings_linked_guarantee: RuleRun,
+    triple_lock: RuleRun,
+    window: Window,
+    starting_ratio: float,
+    spend_bn: float | None,
+    state_pension_without_floor: RuleRun | None = None,
+) -> pd.DataFrame:
+    """Statistics for the Pension Credit guarantee under the proposal.
+
+    Args:
+        guarantee: Guarantee uprated by the proposal's guarantee rule.
+        state_pension: State Pension uprated by the proposal's State Pension rule.
+        earnings_linked_guarantee: Guarantee uprated by earnings alone, the cheapest option.
+        triple_lock: Guarantee matched to the triple lock, as in recent practice.
+        window: Year indices.
+        starting_ratio: Guarantee divided by the full new State Pension in the base year.
+        spend_bn: Pension Credit spending in the base year, or None.
+        state_pension_without_floor: The State Pension rule before any floor at the
+            guarantee, to show how often the guarantee would overtake it without one.
+
+    Returns:
+        A two-column table of statistics.
+    """
+    post = slice(window.reform_idx, len(window.years))
+
+    def level(run: RuleRun) -> np.ndarray:
+        after = run.pension[:, 1:]
+        return after / after[:, [window.base_idx]]
+
+    guarantee_level = level(guarantee)
+    to_state_pension = starting_ratio * guarantee_level / level(state_pension)
+    # A tolerance, so years in which a floor holds the two exactly level do not count.
+    above = to_state_pension[:, post] > 1.0 + TIE_TOLERANCE
+    vs_earnings = (guarantee_level[:, post] / level(earnings_linked_guarantee)[:, post]).mean() - 1
+    vs_triple = (guarantee_level[:, post] / level(triple_lock)[:, post]).mean() - 1
+    rows = [
+        ("guarantee_to_full_new_state_pension_base", starting_ratio),
+        ("guarantee_to_full_new_state_pension_end_mean", float(to_state_pension[:, -1].mean())),
+        ("path_years_guarantee_above_full_new_state_pension_pct", 100 * float(above.mean())),
+        ("paths_ever_above_full_new_state_pension_pct", 100 * float(above.any(axis=1).mean())),
+        ("guarantee_cost_vs_earnings_link_avg_pct", 100 * float(vs_earnings)),
+        ("guarantee_cost_vs_triple_lock_avg_pct", 100 * float(vs_triple)),
+    ]
+    if state_pension_without_floor is not None:
+        unfloored = starting_ratio * guarantee_level / level(state_pension_without_floor)
+        above_unfloored = unfloored[:, post] > 1.0 + TIE_TOLERANCE
+        rows.append(("path_years_above_without_floor_pct", 100 * float(above_unfloored.mean())))
+        rows.append(
+            ("paths_ever_above_without_floor_pct", 100 * float(above_unfloored.any(axis=1).mean()))
+        )
+    if spend_bn is not None:
+        rows.append(("guarantee_cost_vs_earnings_link_avg_bn", spend_bn * float(vs_earnings)))
+        rows.append(("guarantee_cost_vs_triple_lock_avg_bn", spend_bn * float(vs_triple)))
+    return pd.DataFrame(rows, columns=["statistic", "value"])
