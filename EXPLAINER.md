@@ -104,10 +104,13 @@ The technical detail is in [README.md](README.md).
 | Hold-out on 16 past OBR forecasts | Would the model have predicted how often the floor binds? | Covered the outcome 10 times out of 16. Every miss under-predicted the floor. Too few independent periods to count as a pass |
 | Three rough estimates built from scratch | Is the size plausible? | Floor £1.1bn to £2.0bn, proposal £1.5bn to £2.9bn. Adding the model's inputs one at a time takes them to £3.2bn and £3.8bn, close to its £3.1bn and £3.6bn |
 | [CBP's report](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it), element by element | Is CBP's rule modelled as CBP set it out? | Yes: every element the report specifies, and CBP's calculator where the report is silent. The model reproduces CBP's saving of over £36bn a year by 2045 against the triple lock (£36.1bn on CBP's likely basis). With CBP's own process model, CBP's rule saves less against the reform and the proposal's lead widens |
+| [CBP's own calculator](https://triple-lock.britishprogress.org/solutions) | Does CBP's tool tell the same story? | Yes. Its look-back saves more than the government's reform at first and converges with it by 2049-50; the reform without its floor saves more than the look-back over 2030-49 (£19bn in the calculator, £26bn in the model). The model's cash figures are up to 35% lower, so conservative |
+| Back-cast to 2012 | What would the rules have done on actual data? | The look-back's ratchet shows (the 2012 rise of 5.2% returns in 2022), but it would never have paid more than the triple lock over 2012-2027, against a quarter of simulated years |
+| Sensitivities | Do the claims survive other assumptions? | The comparisons hold in every case but one: with shocks half as large, CBP's look-back saves more than the proposal. Sizes vary widely |
 | README against code | Does the code do what the documentation says? | Yes; documentation fixes only |
 | Tripwires | What future data would overturn the claims? | Seven dated checks, from 2027 to 2038 |
 
-Test bands were written down before the tests ran. Details: [falsifiability-pensionsim.md](falsifiability-pensionsim.md), [tripwires-pensionsim.md](tripwires-pensionsim.md), [review/fermi-estimate/](review/fermi-estimate/), [cbp-implementation-check.md](cbp-implementation-check.md) and [code-verification-pensionsim.md](code-verification-pensionsim.md).
+Test bands were written down before the tests ran. Details: [falsifiability-pensionsim.md](falsifiability-pensionsim.md), [tripwires-pensionsim.md](tripwires-pensionsim.md), [review/fermi-estimate/](review/fermi-estimate/), [cbp-implementation-check.md](cbp-implementation-check.md), [robustness-checks.md](robustness-checks.md) and [code-verification-pensionsim.md](code-verification-pensionsim.md).
 
 ## What could change the answer
 
@@ -143,7 +146,9 @@ The ranking is unchanged and the proposal's lead over CBP's look-back widens sli
 
 **The model.** None of the autoregression's dynamic coefficients is statistically significant on about 25 annual observations. Past forecasts suggest the simulated spread is, if anything, too narrow.
 
-**Policy.** The reform is announced for April 2030 but depends on the next general election. Its catch-up formula has not yet been published; the model follows the IFS's description.
+**Policy.** The reform is announced for April 2030 but depends on the next general election. Its catch-up formula has not yet been published; the model follows the IFS's description. Uprating law (section 150A of the Social Security Administration Act 1992) requires the State Pension and the Pension Credit guarantee to rise at least with earnings each year. The reform needs that changed for the State Pension, and the proposal needs it changed for the guarantee too; keeping the guarantee's annual earnings link while also protecting it against prices would turn the proposal's saving into a cost ([robustness-checks.md](robustness-checks.md#5-the-pension-credit-guarantee-rule)).
+
+**Means-tested benefits.** Savings are before changes in Pension Credit, Housing Benefit and Council Tax Reduction. If the guarantee keeps its own path, about 11% of each saving comes back through them; if it moves with the State Pension, as it has under the triple lock, savings are about 5% larger. The ranking of rules is unchanged.
 
 **Not modelled:**
 - the rising share of spending that is triple-locked, as the new State Pension matures (growth in pensioner numbers is a sensitivity only, above);

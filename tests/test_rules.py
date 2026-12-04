@@ -155,3 +155,18 @@ def test_lookback_floor_lifts_the_rise_when_pay_is_weak() -> None:
     # Without the floor the pension tracks earnings; with it, it grows 2.5% a year.
     assert without[-1] == pytest.approx(0.015)
     assert with_floor[-1] == pytest.approx(0.025)
+
+
+@pytest.mark.parametrize("rule", ["cbp_lookback", "cbp_lookback_no_floor"])
+def test_lookback_never_falls_against_earnings_over_its_window(rule: str) -> None:
+    # The ratchet: after every uprating, the pension relative to earnings is at least what it
+    # was ten upratings earlier, whatever inflation and pay do.
+    rng = np.random.default_rng(7)
+    cpi = rng.normal(0.02, 0.025, (500, 50))
+    earnings = rng.normal(0.035, 0.03, (500, 50))
+    window = PARAMS.lookback_window
+    ratio = run_rule(rule, cpi, earnings, PARAMS, reform_idx=window).ratio
+    assert np.all(ratio[:, window:] >= ratio[:, :-window] * (1 - 1e-12))
+    # A rule without a look-back does fall over ten years, so the test can fail.
+    other = run_rule("smoothed_earnings_link", cpi, earnings, PARAMS, reform_idx=window).ratio
+    assert np.any(other[:, window:] < other[:, :-window] * (1 - 1e-6))

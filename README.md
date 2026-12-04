@@ -202,6 +202,10 @@ checks are in `tripwires-pensionsim.md`.
 - **Hold-out.** On 16 past OBR forecasts, the model's spread for how often the 2.5% floor sets
   the reform's rise covered the outcome 10 times. Where it missed, it predicted the floor
   would bind less often than it did. Too few independent windows to count as a pass.
+- **Robustness.** `robustness-checks.md` (from `review/robustness/robustness_checks.py`) holds a
+  back-cast of the rules to 2012, the main claims under every sensitivity, an estimate of
+  means-tested benefit offsets, a comparison with CBP's own calculator, the Pension Credit
+  guarantee rule under uprating law, and a check of the look-back's ratchet.
 - **CBP's report.** `cbp-implementation-check.md` compares `cbp_lookback` with *Fix the triple
   lock to save it*, element by element, and with CBP's calculator where the report is silent.
   The rule matches. The model reproduces CBP's saving of over £36bn a year by 2045 (£36.1bn in
@@ -231,6 +235,9 @@ checks are in `tripwires-pensionsim.md`.
   rules swapped places.
 - **Small sample.** The VAR is fitted to about 25 annual observations, including the
   pandemic and the 2022-23 energy shock. Shocks are normal, so tails may be too thin.
+- **Means-tested benefits.** Savings are before changes in Pension Credit, Housing Benefit and
+  Council Tax Reduction: between about 11% lower and 5% higher, depending on how the guarantee
+  is uprated (`robustness-checks.md`).
 - **Demographics.** Savings hold the pensioner population fixed, so the comparison between
   rules is clean but the £ figures are conservative; the savings table shows the average
   with projected pensioner numbers as a sensitivity. The share of spending that is
@@ -277,10 +284,12 @@ tests/
 review/falsifiability/       scripts behind the falsifiability tests and tripwire bands
 review/fermi-estimate/       independent rough estimates of the floor's cost and the proposal's saving
 review/cbp-check/            script comparing the CBP rule with the figures in CBP's report
+review/robustness/           back-cast, sensitivities, offsets, calculator comparison
 EXPLAINER.md                 plain-English guide, results and data sources
 docs/figures/                charts used in the explainer
 docs/results/                summary, savings table and pensioner projection from the central run
 cbp-implementation-check.md  the CBP rule checked against CBP's report and calculator
+robustness-checks.md         robustness of the main claims
 crux-analysis-*.md           crux analysis
 code-verification-*.md       this README checked against the code
 falsifiability-*.md, tripwires-*.md    tests against independent data, and future checks
