@@ -1,5 +1,7 @@
 # pensionsim
 
+By David Whitaker, December 2026.
+
 Stochastic simulation of UK State Pension uprating rules. It compares the current triple
 lock with reform options, including the
 [Centre for British Progress (CBP) look-back proposal](https://britishprogress.org/reports/fix-the-triple-lock-to-save-it),
