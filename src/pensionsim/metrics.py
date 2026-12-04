@@ -13,7 +13,13 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from pensionsim.rules import DESCRIPTIONS, RuleRun
+from pensionsim.rules import (
+    ANNUAL_FLOOR_RULES,
+    DESCRIPTIONS,
+    LOOKBACK_FLOOR_RULES,
+    RuleRun,
+    lookback_terms,
+)
 
 PERCENTILES = (10, 50, 90)
 
@@ -109,6 +115,31 @@ def savings_by_year(
     return pd.DataFrame(rows)
 
 
+def floor_sets_rise(
+    run: RuleRun, window: Window, *, floor: float, lookback_window: int
+) -> np.ndarray | None:
+    """Where the 2.5% minimum alone sets the rise, for each path and year from the reform.
+
+    For an annual floor that is a rise exactly equal to the floor. For CBP's look-back it is
+    a rise equal to the catch-up to ``floor`` a year over the window, when that catch-up is
+    above the catch-up to earnings. Returns None for rules without a 2.5% minimum.
+    """
+    post = range(window.reform_idx, len(window.years))
+    if run.rule in ANNUAL_FLOOR_RULES:
+        return np.abs(run.uprating[:, window.reform_idx :] - floor) < TIE_TOLERANCE
+    if run.rule in LOOKBACK_FLOOR_RULES:
+        columns = []
+        for t in post:
+            to_earnings, to_floor = lookback_terms(
+                run, t, window_years=lookback_window, floor=floor
+            )
+            columns.append(
+                (to_floor > to_earnings) & (np.abs(run.uprating[:, t] - to_floor) < TIE_TOLERANCE)
+            )
+        return np.column_stack(columns)
+    return None
+
+
 def _spread(prefix: str, values: np.ndarray) -> dict[str, float]:
     """Mean and 10th and 90th percentiles of ``values`` across paths."""
     return {
@@ -187,6 +218,7 @@ def summary_table(
     jump_threshold: float,
     floor: float,
     net_factor: float = 1.0,
+    lookback_window: int = 10,
 ) -> pd.DataFrame:
     """One row per rule with level, cost and behaviour statistics after the reform starts.
 
@@ -197,6 +229,12 @@ def summary_table(
     A catch-up jump is a year in which the uprating exceeds CPI, earnings growth and the
     floor by at least ``jump_threshold``: something no single-year triple lock input
     explains.
+
+    Behaviour of the rises, all over the years from the reform start:
+    ``floor_sets_rise_pct`` is the share of years in which the 2.5% minimum alone sets the
+    rise (blank for rules without one); ``mean_abs_change_pp`` is the average change in the
+    rise from one year to the next; ``rise_above_triple_lock_pct`` is the share of years in
+    which the rise exceeds what the triple lock would give on the same inputs.
     """
     post = slice(window.reform_idx, len(window.years))
     triple = runs["triple_lock"].ratio
@@ -240,6 +278,12 @@ def summary_table(
         # Comparable with the OBR's long-run triple lock assumption of earnings plus 0.6pp.
         row["uprating_minus_earnings_avg_pp"] = 100 * float((uprating - earnings[:, post]).mean())
         row["uprating_sd_pp"] = 100 * float(uprating.std(axis=1).mean())
+        sets = floor_sets_rise(run, window, floor=floor, lookback_window=lookback_window)
+        row["floor_sets_rise_pct"] = np.nan if sets is None else 100 * float(sets.mean())
+        row["mean_abs_change_pp"] = 100 * float(np.abs(np.diff(uprating, axis=1)).mean())
+        row["rise_above_triple_lock_pct"] = 100 * float(
+            (uprating > highest_input + TIE_TOLERANCE).mean()
+        )
         row["real_terms_cut_years_pct"] = 100 * float((uprating < cpi[:, post] - 1e-12).mean())
         rows.append(row)
     return pd.DataFrame(rows)

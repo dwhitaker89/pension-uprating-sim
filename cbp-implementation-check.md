@@ -61,6 +61,8 @@ The critique's comparisons hold, and are stronger, under CBP's own process model
 ## What this means for the critique
 
 - Describing CBP's floor as a 2.5% minimum averaged over ten years matches elements 3 and 4.
+- CBP's averaged floor costs £1.2bn a year (net, average 2030-31 to 2060-61): the gap between `cbp_lookback` and `cbp_lookback_no_floor`, which drops element 3, in `summary.csv`. It sets the rise in 7% of years, against 43% for the reform's annual floor (`floor_sets_rise_pct`).
+- CBP's rises are the least even of any rule: the rise changes by 2.3 points a year on average, against 1.1 under the reform, and in a quarter of years exceeds what the triple lock would give (`mean_abs_change_pp`, `rise_above_triple_lock_pct`). The look-back without its floor behaves the same way, so this comes from the rolling catch-up, not the floor.
 - The decade-later echo is a consequence of elements 7 and 8: the window rolls over past upratings, so the pension can never fall below its level relative to earnings ten years earlier. The report does not discuss this; `pensionsim demo` shows it.
 
 To reproduce: `uv run python review/cbp-check/cbp_report_check.py` (needs the OBR workbooks; see `data/README.md`).

@@ -83,12 +83,37 @@ def cbp_lookback(ctx: RuleContext, t: int) -> np.ndarray:
     ``floor`` a year over the same years. Never a cash cut. Because the window rolls, the
     pension can never be lower relative to earnings than it was a window ago.
     """
-    lo = max(0, t + 1 - ctx.params.lookback_window)
+    return _lookback(ctx, t, with_floor=True)
+
+
+def cbp_lookback_no_floor(ctx: RuleContext, t: int) -> np.ndarray:
+    """CBP's look-back without its 2.5% element, used to cost CBP's averaged floor.
+
+    As ``cbp_lookback``, but the catch-up targets earnings growth over the window alone.
+    """
+    return _lookback(ctx, t, with_floor=False)
+
+
+def lookback_terms(
+    ctx: RuleContext | RuleRun, t: int, *, window_years: int, floor: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Catch-ups to earnings growth and to ``floor`` a year over the look-back window.
+
+    Works on a rule context during a run or on a finished run, since both carry the
+    pension and earnings indices.
+    """
+    lo = max(0, t + 1 - window_years)
     n_years = t + 1 - lo
-    earnings_growth = ctx.earnings_index[:, t + 1] / ctx.earnings_index[:, lo]
-    target = np.maximum(earnings_growth, (1.0 + ctx.params.floor) ** n_years)
     pension_growth = ctx.pension[:, t] / ctx.pension[:, lo]
-    catch_up = target / pension_growth - 1.0
+    earnings_growth = ctx.earnings_index[:, t + 1] / ctx.earnings_index[:, lo]
+    return earnings_growth / pension_growth - 1.0, (1.0 + floor) ** n_years / pension_growth - 1.0
+
+
+def _lookback(ctx: RuleContext, t: int, *, with_floor: bool) -> np.ndarray:
+    to_earnings, to_floor = lookback_terms(
+        ctx, t, window_years=ctx.params.lookback_window, floor=ctx.params.floor
+    )
+    catch_up = np.maximum(to_earnings, to_floor) if with_floor else to_earnings
     return np.maximum(np.maximum(ctx.cpi[:, t], catch_up), 0.0)
 
 
@@ -139,6 +164,7 @@ def cushioned_earnings_link(ctx: RuleContext, t: int) -> np.ndarray:
 RULES: dict[str, RuleFn] = {
     "triple_lock": triple_lock,
     "cbp_lookback": cbp_lookback,
+    "cbp_lookback_no_floor": cbp_lookback_no_floor,
     "anchored_triple_lock": anchored_triple_lock,
     "smoothed_earnings_link": smoothed_earnings_link,
     "earnings_link": earnings_link,
@@ -150,6 +176,7 @@ RULES: dict[str, RuleFn] = {
 DESCRIPTIONS: dict[str, str] = {
     "triple_lock": "Current triple lock: highest of CPI, earnings and 2.5% each year",
     "cbp_lookback": "CBP look-back: CPI or catch-up to earnings over a rolling window",
+    "cbp_lookback_no_floor": "CBP look-back without its 2.5% element (costs CBP's floor)",
     "anchored_triple_lock": "Government 2030 reform: CPI, 2.5% or catch-up since the reform",
     "smoothed_earnings_link": "CPI or catch-up to earnings since the reform, no 2.5% floor",
     "earnings_link": "Earnings growth only, never a cash cut",
@@ -159,10 +186,15 @@ DESCRIPTIONS: dict[str, str] = {
     "double_lock": "Higher of CPI and earnings each year",
 }
 
+# Rules with a 2.5% minimum, and how they apply it.
+ANNUAL_FLOOR_RULES = ("triple_lock", "anchored_triple_lock")
+LOOKBACK_FLOOR_RULES = ("cbp_lookback",)
+
 # Short names for tables meant to be read rather than parsed.
 LABELS: dict[str, str] = {
     "triple_lock": "Triple lock (current)",
     "cbp_lookback": "CBP look-back",
+    "cbp_lookback_no_floor": "CBP look-back without the 2.5% floor",
     "anchored_triple_lock": "Government's 2030 reform",
     "smoothed_earnings_link": "Reform without the 2.5% floor",
     "earnings_link": "Earnings link, year by year",

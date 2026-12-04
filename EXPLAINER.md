@@ -40,7 +40,7 @@ Savings are after income tax; divide by 0.84 for the gross figure. Every rule in
 What the results show:
 
 1. **The reform's 2.5% floor is costly.** With CPI expected at its 2% target, the floor sets the reform's rise in 43% of years. That cost is £3.1bn a year compared with the same rule without the floor. The minimum guards against neither inflation (the CPI leg does that) nor falling behind earnings (the catch-up does that).
-2. **CBP's look-back keeps the floor and adds an echo.** Its 2.5% minimum is averaged over ten years, which halves its cost, but it still costs £1.2bn a year. Because the pension can never fall below its level relative to earnings ten years earlier, a past rise comes back a decade later. It saves £4.6bn more than the reform in 2035-36, but by 2060-61 it costs £1.1bn more.
+2. **CBP's look-back keeps the floor and adds an echo.** Its 2.5% minimum is averaged over ten years, so it sets the rise in only 7% of years against 43% for the reform's, but it still costs £1.2bn a year (the gap between the look-back with and without it). Because the pension can never fall below its level relative to earnings ten years earlier, a past rise comes back a decade later. It saves £4.6bn more than the reform in 2035-36, but by 2060-61 it costs £1.1bn more.
 3. **The proposal saves the most, with a bounded real-terms cost.**
    - It saves £3.6bn a year more than the reform, and more than CBP's look-back in about three of every four simulated paths.
    - In return, the State Pension falls in real terms in about one year in five. It never falls more than 1.4% behind prices, because it can never drop below the guarantee: 98.6% of the full new State Pension in 2026-27 (£238.00 against £241.30 a week), and rising at least with prices.
@@ -69,6 +69,20 @@ What the results show:
 | Proposal | 3.6 (0.8 to 8.0) | 4.4 (1.0 to 9.7) | 4.0 (0.0 to 9.3) | 4.0 (0.0 to 10.8) | 3.7 (0.0 to 10.6) | 3.6 (0.0 to 10.1) | 100% |
 
 Against the triple lock, every option saves more each year, because the gap in the pension's level compounds. Against the reform, the proposal saves a steady £3.6bn to £4.0bn a year. CBP's look-back saves more at first, but its echo turns that into a cost by 2060-61, and it saves money on average in four paths out of five. The table is also in [docs/results/](docs/results/savings_table.md), next to a CSV that adds gross figures and the other rules.
+
+## How the rises behave
+
+After the reform starts, across the 10,000 paths:
+
+| Rule | Years in which the 2.5% floor alone sets the rise | Average change in the rise from one year to the next | Years in which the rise is above what the triple lock would give |
+|---|---|---|---|
+| Triple lock (current) | 24% | 1.4 points | n/a |
+| Government's 2030 reform | 43% | 1.1 points | 0% |
+| CBP look-back | 7% | 2.3 points | 25% |
+| CBP look-back without the 2.5% floor | n/a | 2.3 points | 23% |
+| Proposal | n/a | 1.9 points | 0% |
+
+CBP's look-back gives the least even rises. They change by twice as much from one year to the next as the reform's, and in a quarter of years the look-back pays more than even the triple lock would, as it closes a gap that opened up to ten years earlier. Without its floor it behaves the same way, so the unevenness comes from the rolling catch-up, not the floor. These figures are columns of [docs/results/summary.csv](docs/results/summary.csv).
 
 ## How the model works
 

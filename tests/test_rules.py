@@ -139,3 +139,19 @@ def test_anchored_link_returns_to_earnings_after_a_cash_fall() -> None:
     assert run.uprating[0, 5] == 0.0
     assert run.uprating[0, 6] == pytest.approx(1.04 * 0.97 - 1)
     assert run.ratio[0, -1] == pytest.approx(1.0)
+
+
+def test_lookback_without_floor_matches_when_pay_outgrows_the_floor() -> None:
+    cpi, earnings = np.full(30, 0.02), np.full(30, 0.04)
+    with_floor = run_rule("cbp_lookback", cpi, earnings, PARAMS).uprating
+    without = run_rule("cbp_lookback_no_floor", cpi, earnings, PARAMS).uprating
+    np.testing.assert_allclose(without, with_floor)
+
+
+def test_lookback_floor_lifts_the_rise_when_pay_is_weak() -> None:
+    cpi, earnings = np.full(30, 0.01), np.full(30, 0.015)
+    with_floor = run_rule("cbp_lookback", cpi, earnings, PARAMS).uprating[0]
+    without = run_rule("cbp_lookback_no_floor", cpi, earnings, PARAMS).uprating[0]
+    # Without the floor the pension tracks earnings; with it, it grows 2.5% a year.
+    assert without[-1] == pytest.approx(0.015)
+    assert with_floor[-1] == pytest.approx(0.025)

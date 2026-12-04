@@ -98,6 +98,8 @@ wage_feedback = true
 compare = [
     "triple_lock",
     "cbp_lookback",
+    # CBP's look-back without its 2.5% element: the gap between the two costs CBP's floor.
+    "cbp_lookback_no_floor",
     "anchored_triple_lock",
     "smoothed_earnings_link",
     "earnings_link",

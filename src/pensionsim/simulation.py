@@ -386,6 +386,7 @@ def run_simulation(
             jump_threshold=cfg.outputs.jump_threshold,
             floor=cfg.rules.floor,
             net_factor=1.0 - cfg.costing.income_tax_offset,
+            lookback_window=cfg.rules.lookback_window,
         ),
         "ratio_percentiles": ratio_percentiles(shown, window),
         "uprating_by_year": uprating_by_year(

@@ -7,7 +7,7 @@ import pytest
 from pensionsim.backtest import first_unknown_uprating_year, run_backtest
 from pensionsim.config import Config
 from pensionsim.data.obr import ObrInputs
-from pensionsim.metrics import Window, savings_table
+from pensionsim.metrics import Window, floor_sets_rise, savings_table
 from pensionsim.outputs import savings_markdown
 from pensionsim.processes import fit_var1
 from pensionsim.rules import RuleParams, run_rule
@@ -290,3 +290,40 @@ def test_backtest_on_synthetic_vintages(
     assert result.detail["percentile_of_realised"].between(0, 1).all()
     assert (result.detail["start_year"] > official.index.min()).all()
     assert (result.detail["end_year"] <= observed_inputs.index.max()).all()
+
+
+def test_floor_sets_rise_by_rule() -> None:
+    years = np.arange(2026, 2046)
+    window = Window(years, base_idx=0, first_projection_idx=1, reform_idx=4)
+    weak = (np.full((1, len(years)), 0.01), np.full((1, len(years)), 0.015))
+    strong = (np.full((1, len(years)), 0.02), np.full((1, len(years)), 0.04))
+    kwargs = dict(floor=0.025, lookback_window=10)
+
+    def sets(rule: str, inputs: tuple[np.ndarray, np.ndarray]) -> np.ndarray | None:
+        run = run_rule(rule, *inputs, RuleParams(), reform_idx=4)
+        return floor_sets_rise(run, window, **kwargs)
+
+    assert sets("anchored_triple_lock", weak).all()
+    assert not sets("anchored_triple_lock", strong).any()
+    assert sets("cbp_lookback", weak)[:, -1].all()
+    assert not sets("cbp_lookback", strong).any()
+    assert sets("cbp_lookback_no_floor", weak) is None
+    assert sets("smoothed_earnings_link", weak) is None
+
+
+def test_summary_reports_how_rises_behave(
+    cfg: Config, observed_inputs: pd.DataFrame, official: pd.DataFrame
+) -> None:
+    result = run_simulation(cfg, inputs=observed_inputs, official=official, load_obr=False)
+    summary = result.tables["summary"].set_index("rule")
+    assert summary.loc["triple_lock", "rise_above_triple_lock_pct"] == 0
+    assert 0 < summary.loc["anchored_triple_lock", "floor_sets_rise_pct"] <= 100
+    assert np.isnan(summary.loc["smoothed_earnings_link", "floor_sets_rise_pct"])
+    assert (summary["mean_abs_change_pp"] >= 0).all()
+    if "cbp_lookback_no_floor" in summary.index:
+        ref = cfg.outputs.reference_rule
+        floor_cost = (
+            summary.loc["cbp_lookback_no_floor", f"saving_vs_{ref}_avg_net_bn"]
+            - summary.loc["cbp_lookback", f"saving_vs_{ref}_avg_net_bn"]
+        )
+        assert floor_cost > 0

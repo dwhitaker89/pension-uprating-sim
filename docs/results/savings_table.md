@@ -1,6 +1,6 @@
 # Simulated savings from each uprating rule
 
-Snapshot of `outputs/savings_table.md` from the central run: OBR October 2026 forecast, 10,000 paths, seed 20261201. Run `uv run pensionsim simulate` to regenerate it. The pensioner projection behind the second column is in `caseload.csv`.
+Snapshot of `outputs/savings_table.md` from the central run: OBR October 2026 forecast, 10,000 paths, seed 20261201. Run `uv run pensionsim simulate` to regenerate it. The pensioner projection behind the second column is in `caseload.csv`; `summary.csv` has every rule's full statistics.
 
 £bn a year in 2026-27 earnings terms, net of income tax (16% of each pound), with pensioner numbers held fixed except in the "projected pensioner numbers" column, which scales each year by the ONS-projected pension-age population relative to 2026-27. Each cell is the mean across 10,000 simulated paths, with the 10th to 90th percentile in brackets. A negative figure is a cost. "Paths with a saving" is the share of paths whose average saving is positive.
 

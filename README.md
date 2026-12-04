@@ -107,6 +107,7 @@ With P the pension, E the earnings index, π CPI and g earnings growth in year t
 | --- | --- |
 | `triple_lock` | max(π, g, f) |
 | `cbp_lookback` | max(π, catch-up, 0), where the catch-up makes pension growth over the last 10 uprating years equal max(earnings growth, (1+f)^10) over the same years |
+| `cbp_lookback_no_floor` | As `cbp_lookback`, with the catch-up to earnings growth alone. The gap between the two costs CBP's averaged floor |
 | `anchored_triple_lock` | max(π, f, catch-up to earnings growth since the reform began) |
 | `smoothed_earnings_link` | max(π, catch-up to earnings growth since the reform began, 0) |
 | `earnings_link` | max(g, 0), optionally averaged over several years |
@@ -171,7 +172,7 @@ over State Pension age pay it, at an average marginal rate of about 22%.
 
 | File | Contents |
 | --- | --- |
-| `summary.csv` | Per rule: ratio change, cost against the triple lock and the reference rule, gross and net savings against both (average, and by report year), share of paths with a catch-up jump (an uprating at least 4 points above CPI, earnings and the floor), average uprating less earnings growth (comparable with the OBR's long-run triple lock assumption of earnings plus 0.6 points), uprating volatility, share of real-terms cuts |
+| `summary.csv` | Per rule: ratio change, cost against the triple lock and the reference rule, gross and net savings against both (average, and by report year), share of paths with a catch-up jump (an uprating at least 4 points above CPI, earnings and the floor), average uprating less earnings growth (comparable with the OBR's long-run triple lock assumption of earnings plus 0.6 points), uprating volatility, share of real-terms cuts. Also how the rises behave: the share of years in which the 2.5% floor alone sets the rise (annual for the triple lock and the reform, the ten-year term for CBP's look-back), the average change in the rise from one year to the next, and the share of years in which the rise exceeds what the triple lock would give on the same inputs |
 | `uprating_by_year.csv` | Mean and spread of each year's uprating, and how far it exceeds the triple lock inputs |
 | `ratio_percentiles.csv`, `ratio_fan.png` | Pension-to-earnings ratio by year: mean, 10th, 50th and 90th percentiles |
 | `savings_vs_triple_lock.csv`, `savings_vs_anchored_triple_lock.csv` | Gross savings by year against the triple lock and against the government's reform |
@@ -278,7 +279,7 @@ review/fermi-estimate/       independent rough estimates of the floor's cost and
 review/cbp-check/            script comparing the CBP rule with the figures in CBP's report
 EXPLAINER.md                 plain-English guide, results and data sources
 docs/figures/                charts used in the explainer
-docs/results/                savings table and pensioner projection from the central run
+docs/results/                summary, savings table and pensioner projection from the central run
 cbp-implementation-check.md  the CBP rule checked against CBP's report and calculator
 crux-analysis-*.md           crux analysis
 code-verification-*.md       this README checked against the code
